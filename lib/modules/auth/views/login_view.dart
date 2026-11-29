@@ -1,9 +1,10 @@
 import 'package:e_fuel/configs/app_colors.dart';
-import 'package:e_fuel/configs/app_images.dart';
+import 'package:e_fuel/configs/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../configs/app_fonts.dart';
 import '../controllers/login_controller.dart';
+import '../widgets/login_illustration_svg.dart';
 
 class LoginView extends GetView<LoginController> {
   const LoginView({super.key});
@@ -133,32 +134,44 @@ class LoginView extends GetView<LoginController> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Spacer atas untuk mendorong konten ke tengah
-                          const Spacer(flex: 2),
+                          const SizedBox(height: 16),
 
-                          // Gambar dengan tinggi responsif (maksimal 22% dari layar)
-                          Image.asset(
-                            AppImages.bgLoginFuel,
-                            height: screenHeight * 0.22,
+                          // Logo Resmi PT Teladan Prima Agro
+                          Center(
+                            child: Image.asset(
+                              AppIcons.imgLogoTPA,
+                              height: (screenHeight * 0.085).clamp(56.0, 74.0),
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+
+                          const Spacer(flex: 1),
+
+                          // Ilustrasi SVG Tangki Solar Horizontal & Pom Solar TPA
+                          TpaFuelStationIllustration(
+                            height: (screenHeight * 0.23).clamp(165.0, 220.0),
                           ),
                           const SizedBox(height: 16),
 
                           Text(
-                            'e-Fuel Mobile',
-                            textAlign: TextAlign.center,
-                            style: AppFonts.fUrbanistBold24.copyWith(
-                              color: AppColors.secondary,
-                            ),
-                          ),
-                          Text(
                             'Fuel Management System',
                             textAlign: TextAlign.center,
-                            style: AppFonts.fUrbanistMedium16.copyWith(
-                              color: AppColors.secondary,
+                            style: AppFonts.fUrbanistBold24.copyWith(
+                              fontSize: 22,
+                              color: AppColors.primary,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Masuk ke akun Anda untuk melanjutkan',
+                            textAlign: TextAlign.center,
+                            style: AppFonts.fUrbanistRegular12.copyWith(
+                              color: AppColors.secondaryText,
                             ),
                           ),
 
-                          const SizedBox(height: 32),
+                          const SizedBox(height: 28),
 
                           _buildUsernameField(),
                           const SizedBox(height: 16),
