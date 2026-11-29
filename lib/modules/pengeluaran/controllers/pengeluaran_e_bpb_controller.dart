@@ -10,6 +10,7 @@ import '../../../configs/app_colors.dart';
 import '../../../datas/models/bon_sementara/bon_sementara_model.dart';
 import '../../../datas/models/pengeluaran/pengeluaran_daily_model.dart';
 import '../../../datas/models/pengeluaran/pengeluaran_outstanding_model.dart';
+import '../../../helpers/connectivity_helper.dart';
 import '../../../helpers/lotties_helper.dart';
 import '../../../helpers/network_error_helper.dart';
 import '../../../routes/app_pages.dart';
@@ -43,6 +44,7 @@ class PengeluaranEBpbController extends GetxController {
   var isLoading = false.obs;
   var isSubmitting = false.obs;
   var isLoadingOutstanding = false.obs;
+  bool isDateSheetOpen = false;
   final outstandingList = <PengeluaranOutstandingModel>[].obs;
   final outstandingError = RxnString();
   var selectedUnitCode = 'E000'.obs;
@@ -161,15 +163,18 @@ class PengeluaranEBpbController extends GetxController {
 
   void nextStep() {
     if (hasOutstandingPreviousDate.value) {
-      Get.snackbar(
-          "Tidak Bisa Lanjut", outstandingPreviousMessage.value,
-          backgroundColor: AppColors.alertSoftRed, colorText: Colors.white);
+      CustomSnackbar.showWarning(
+        title: "Tidak Bisa Lanjut",
+        message: outstandingPreviousMessage.value,
+      );
       return;
     }
 
     if (_allDailyTransactions.isEmpty) {
-      Get.snackbar("Data Kosong", "Tidak ada transaksi untuk diproses.",
-          backgroundColor: AppColors.alertSoftRed, colorText: Colors.white);
+      CustomSnackbar.showWarning(
+        title: "Data Kosong",
+        message: "Tidak ada transaksi untuk diproses.",
+      );
       return;
     }
 
@@ -188,9 +193,10 @@ class PengeluaranEBpbController extends GetxController {
     }
 
     if (!isValid) {
-      Get.snackbar(
-          "Data Belum Lengkap", "Cost Center wajib diisi untuk kategori TAMU.",
-          backgroundColor: AppColors.alertSoftRed, colorText: Colors.white);
+      CustomSnackbar.showError(
+        title: "Data Belum Lengkap",
+        message: "Cost Center wajib diisi untuk kategori TAMU.",
+      );
       return;
     }
 
@@ -214,6 +220,14 @@ class PengeluaranEBpbController extends GetxController {
     outstandingError.value = null;
 
     try {
+      final netStatus = await ConnectivityHelper.checkNetworkStatus();
+      if (netStatus != NetworkCheckStatus.connected) {
+        outstandingError.value = netStatus == NetworkCheckStatus.slowOrUnreachable
+            ? "Sinyal internet terlalu lambat atau tidak merespons. Silakan coba lagi."
+            : "Tidak ada koneksi internet. Aktifkan Wi-Fi atau data seluler, lalu coba lagi.";
+        return;
+      }
+
       final result = await _apiService
           .getOutstandingTransactions()
           .timeout(const Duration(seconds: 12));
@@ -263,11 +277,9 @@ class PengeluaranEBpbController extends GetxController {
       _allDailyTransactions.clear();
       dailyTransactionList.clear();
       _calculateTotals();
-      Get.snackbar(
-        "Gagal Memuat Data",
-        NetworkErrorHelper.getFriendlyErrorMessage(e),
-        backgroundColor: AppColors.alertSoftRed,
-        colorText: Colors.white,
+      CustomSnackbar.showError(
+        title: "Gagal Memuat Data",
+        message: NetworkErrorHelper.getFriendlyErrorMessage(e),
       );
     } finally {
       isLoading.value = false;

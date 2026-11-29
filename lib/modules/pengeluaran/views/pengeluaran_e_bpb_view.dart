@@ -326,249 +326,291 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
   }
 
   Future<void> _showOutstandingDateSheet(BuildContext context) async {
+    if (controller.isDateSheetOpen) return;
+    controller.isDateSheetOpen = true;
     FocusManager.instance.primaryFocus?.unfocus();
+
+    // Mulai muat data daftar tanggal secara non-blocking di dalam bottom sheet
     controller.loadOutstandingDates();
 
-    final PengeluaranOutstandingModel? picked =
-        await showModalBottomSheet<PengeluaranOutstandingModel>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) {
-        return SafeArea(
-          top: false,
-          child: Container(
-            height: MediaQuery.of(sheetCtx).size.height * 0.62,
-            decoration: const BoxDecoration(
+    PengeluaranOutstandingModel? picked;
+    try {
+      picked = await showModalBottomSheet<PengeluaranOutstandingModel>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        isDismissible: true,
+        enableDrag: true,
+        backgroundColor: Colors.transparent,
+        builder: (sheetCtx) {
+          bool isPopping = false;
+          void closeSheet([PengeluaranOutstandingModel? selected]) {
+            if (isPopping) return;
+            isPopping = true;
+            final nav = Navigator.of(sheetCtx, rootNavigator: true);
+            if (nav.canPop()) {
+              nav.pop(selected);
+            }
+          }
+
+          return SafeArea(
+            top: false,
+            child: Material(
               color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            child: Column(
-              children: [
-                const SizedBox(height: 10),
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+              clipBehavior: Clip.antiAlias,
+              child: SizedBox(
+                height: MediaQuery.of(sheetCtx).size.height * 0.62,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 10),
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 14, 14, 12),
+                      child: Row(
                         children: [
-                          Text(
-                            "Transaksi Belum Selesai",
-                            style: AppFonts.fUrbanistBold16
-                                .copyWith(color: AppColors.primaryOrange),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Transaksi Belum Selesai",
+                                  style: AppFonts.fUrbanistBold16
+                                      .copyWith(color: AppColors.primaryOrange),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "Pilih tanggal untuk memuat daftar transaksi E-BPB",
+                                  style: AppFonts.fUrbanistRegular10
+                                      .copyWith(color: AppColors.secondaryText),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            "Pilih tanggal untuk memuat daftar transaksi E-BPB",
-                            style: AppFonts.fUrbanistRegular10
-                                .copyWith(color: AppColors.secondaryText),
+                          const SizedBox(width: 8),
+                          Material(
+                            color: AppColors.backgroundGrey.withOpacity(0.55),
+                            shape: const CircleBorder(),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () => closeSheet(),
+                              child: const SizedBox(
+                                width: 38,
+                                height: 38,
+                                child: Icon(
+                                  Icons.close,
+                                  color: AppColors.primaryText,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                      IconButton(
-                        onPressed: () => Navigator.of(sheetCtx).pop(),
-                        icon: const Icon(Icons.close,
-                            color: AppColors.secondaryText, size: 20),
-                      ),
-                    ],
-                  ),
-                ),
-                Divider(height: 1, color: Colors.grey.shade200),
-                Expanded(
-                  child: Obx(() {
-                    if (controller.isLoadingOutstanding.value) {
-                      return Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const CircularProgressIndicator(
-                                color: AppColors.primaryOrange),
-                            const SizedBox(height: 12),
-                            Text(
-                              "Memuat daftar tanggal transaksi...",
-                              style: AppFonts.fUrbanistMedium12
-                                  .copyWith(color: AppColors.secondaryText),
+                    ),
+                    Divider(height: 1, color: Colors.grey.shade200),
+                    Expanded(
+                      child: Obx(() {
+                        if (controller.isLoadingOutstanding.value) {
+                          return Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const CircularProgressIndicator(
+                                    color: AppColors.primaryOrange),
+                                const SizedBox(height: 12),
+                                Text(
+                                  "Memuat daftar tanggal transaksi...",
+                                  style: AppFonts.fUrbanistMedium12
+                                      .copyWith(color: AppColors.secondaryText),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      );
-                    }
+                          );
+                        }
 
-                    if (controller.outstandingError.value != null) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.error_outline_rounded,
-                                  size: 40, color: AppColors.alertSoftRed),
-                              const SizedBox(height: 12),
-                              Text(
-                                controller.outstandingError.value!,
-                                textAlign: TextAlign.center,
-                                style: AppFonts.fUrbanistMedium12
-                                    .copyWith(color: AppColors.primaryText),
-                              ),
-                              const SizedBox(height: 14),
-                              ElevatedButton.icon(
-                                onPressed: controller.loadOutstandingDates,
-                                icon: const Icon(Icons.refresh,
-                                    size: 16, color: Colors.white),
-                                label: Text(
-                                  "Coba Lagi",
-                                  style: AppFonts.fUrbanistBold12
-                                      .copyWith(color: Colors.white),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryOrange,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    if (controller.outstandingList.isEmpty) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.folder_off_outlined,
-                                  size: 42, color: AppColors.secondaryText),
-                              const SizedBox(height: 10),
-                              Text(
-                                "Tidak ada transaksi outstanding",
-                                style: AppFonts.fUrbanistBold14
-                                    .copyWith(color: AppColors.primaryText),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                "Semua transaksi pengeluaran sebelumnya sudah dibuatkan E-BPB.",
-                                textAlign: TextAlign.center,
-                                style: AppFonts.fUrbanistRegular12
-                                    .copyWith(color: AppColors.secondaryText),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      itemCount: controller.outstandingList.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (itemCtx, index) {
-                        final item = controller.outstandingList[index];
-                        final rawDate = item.tanggalTransaksi ?? '';
-                        final displayDate =
-                            controller.formatOutstandingDate(rawDate);
-                        final isSelected =
-                            controller.selectedDateApi.value == rawDate;
-
-                        return Material(
-                          color: isSelected
-                              ? AppColors.primaryOrange.withOpacity(0.08)
-                              : AppColors.backgroundGrey.withOpacity(0.35),
-                          borderRadius: BorderRadius.circular(12),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => Navigator.of(sheetCtx).pop(item),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? AppColors.primaryOrange
-                                      : Colors.grey.shade200,
-                                ),
-                              ),
-                              child: Row(
+                        if (controller.outstandingError.value != null) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24.0),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryOrange
-                                          .withOpacity(0.14),
-                                      borderRadius: BorderRadius.circular(8),
+                                  const Icon(Icons.error_outline_rounded,
+                                      size: 40, color: AppColors.alertSoftRed),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    controller.outstandingError.value!,
+                                    textAlign: TextAlign.center,
+                                    style: AppFonts.fUrbanistMedium12
+                                        .copyWith(color: AppColors.primaryText),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  ElevatedButton.icon(
+                                    onPressed: controller.loadOutstandingDates,
+                                    icon: const Icon(Icons.refresh,
+                                        size: 16, color: Colors.white),
+                                    label: Text(
+                                      "Coba Lagi",
+                                      style: AppFonts.fUrbanistBold12
+                                          .copyWith(color: Colors.white),
                                     ),
-                                    child: const Icon(
-                                      Icons.calendar_month_rounded,
-                                      size: 18,
-                                      color: AppColors.primaryOrange,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primaryOrange,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          displayDate,
-                                          style: AppFonts.fUrbanistBold14
-                                              .copyWith(
-                                                  color: AppColors.primaryText),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          "Total Transaksi: ${item.totalTransaksi ?? 0} Item",
-                                          style: AppFonts.fUrbanistMedium12
-                                              .copyWith(
-                                                  color:
-                                                      AppColors.secondaryText),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (isSelected)
-                                    const Icon(
-                                      Icons.check_circle,
-                                      size: 20,
-                                      color: AppColors.primaryOrange,
-                                    )
-                                  else
-                                    const Icon(
-                                      Icons.arrow_forward_ios,
-                                      size: 14,
-                                      color: AppColors.secondaryText,
-                                    ),
                                 ],
                               ),
                             ),
-                          ),
+                          );
+                        }
+
+                        if (controller.outstandingList.isEmpty) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24.0),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.folder_off_outlined,
+                                      size: 42, color: AppColors.secondaryText),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    "Tidak ada transaksi outstanding",
+                                    style: AppFonts.fUrbanistBold14
+                                        .copyWith(color: AppColors.primaryText),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    "Semua transaksi pengeluaran sebelumnya sudah dibuatkan E-BPB.",
+                                    textAlign: TextAlign.center,
+                                    style: AppFonts.fUrbanistRegular12
+                                        .copyWith(color: AppColors.secondaryText),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+
+                        return ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          itemCount: controller.outstandingList.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (itemCtx, index) {
+                            final item = controller.outstandingList[index];
+                            final rawDate = item.tanggalTransaksi ?? '';
+                            final displayDate =
+                                controller.formatOutstandingDate(rawDate);
+                            final isSelected =
+                                controller.selectedDateApi.value == rawDate;
+
+                            return Material(
+                              color: isSelected
+                                  ? AppColors.primaryOrange.withOpacity(0.08)
+                                  : AppColors.backgroundGrey.withOpacity(0.35),
+                              borderRadius: BorderRadius.circular(12),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => closeSheet(item),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 12),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? AppColors.primaryOrange
+                                          : Colors.grey.shade200,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryOrange
+                                              .withOpacity(0.14),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: const Icon(
+                                          Icons.calendar_month_rounded,
+                                          size: 18,
+                                          color: AppColors.primaryOrange,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              displayDate,
+                                              style: AppFonts.fUrbanistBold14
+                                                  .copyWith(
+                                                      color: AppColors
+                                                          .primaryText),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              "Total Transaksi: ${item.totalTransaksi ?? 0} Item",
+                                              style: AppFonts.fUrbanistMedium12
+                                                  .copyWith(
+                                                      color: AppColors
+                                                          .secondaryText),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (isSelected)
+                                        const Icon(
+                                          Icons.check_circle,
+                                          size: 20,
+                                          color: AppColors.primaryOrange,
+                                        )
+                                      else
+                                        const Icon(
+                                          Icons.arrow_forward_ios,
+                                          size: 14,
+                                          color: AppColors.secondaryText,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         );
-                      },
-                    );
-                  }),
+                      }),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
-    );
+          );
+        },
+      );
+    } finally {
+      controller.isDateSheetOpen = false;
+    }
 
     if (picked != null) {
       controller.selectTransactionDate(picked);
