@@ -1082,9 +1082,15 @@ class PengeluaranController extends GetxController {
     try {
       isTakingPhoto.value = true;
 
+      final String cameraLabel = isTipeGenset
+          ? "Foto Jerigen / Genset"
+          : (tipeUnit.value?.toUpperCase() == 'AB'
+              ? "Foto Baby Tank"
+              : "Foto Odometer Kendaraan");
+
       // Membuka halaman Custom Camera bawaan aplikasi Anda
-      final String? resultPath = await Get.to(() => const CustomCameraView(
-            label: "Foto Odometer Kendaraan",
+      final String? resultPath = await Get.to(() => CustomCameraView(
+            label: cameraLabel,
           ));
 
       // Jika user klik tombol back atau cancel

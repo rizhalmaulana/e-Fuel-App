@@ -79,28 +79,48 @@ class PenerimaanVerifikasiBastController extends GetxController {
   // Load Data Sebelumnya pada Halaman Sebelumnya
   Future<void> _loadTransactionContext() async {
     final args = Get.arguments;
-    if (args != null) {
+    if (args != null && args is Map) {
       // STORAGE CODE LANGSUNG DARI ARGUMEN
-      if (args['storageCode'] != null) {
-        selectedStorage.value = args['storageCode'];
+      final argStorage = args['storageCode'] ?? args['storage_code'];
+      if (argStorage != null && argStorage.toString().isNotEmpty) {
+        selectedStorage.value = argStorage.toString();
       }
 
       // NOMOR BAST, NOMOR PO & LOAD FULL DATA TRANSAKSI
-      if (args['noBast'] != null && args['noPO'] != null) {
-        activeNoBast.value = args['noBast'];
-        activeNoPO.value = args['noPO'];
+      // Jangan mensyaratkan args['noPO'] != null karena saat resume dari draft/notifikasi
+      // argumen bisa hanya mengirim noBast, sedangkan noPO tersedia di Hive (dataSebelum.purchNo).
+      final argNoBast = args['noBast']?.toString() ?? '';
+      final argNoPO = args['noPO']?.toString() ?? '';
+      if (argNoBast.isNotEmpty) {
+        activeNoBast.value = argNoBast;
+        if (argNoPO.isNotEmpty) {
+          activeNoPO.value = argNoPO;
+        }
         await _loadFullTransactionData(activeNoBast.value);
       }
 
       // DATA TANGKI
       if (args['filling_models'] != null) {
         List<FillingModel> data = args['filling_models'] as List<FillingModel>;
-        fillingDataList.assignAll(data);
-        _calculateHeaderData(data);
+        if (data.isNotEmpty) {
+          fillingDataList.assignAll(data);
+          _calculateHeaderData(data);
+        } else {
+          await _reconstructFillingDataFromDraft();
+        }
       } else {
         await _reconstructFillingDataFromDraft();
       }
     }
+  }
+
+  double _lookupTankValue(Map<String, double> map, String tankCode) {
+    final withUnderscore = tankCode.trim().replaceAll(' ', '_');
+    final withSpace = tankCode.trim().replaceAll('_', ' ');
+    return map[tankCode] ??
+        map[withUnderscore] ??
+        map[withSpace] ??
+        0.0;
   }
 
   Future<void> _reconstructFillingDataFromDraft() async {
@@ -129,14 +149,14 @@ class PenerimaanVerifikasiBastController extends GetxController {
         double hAfter = 0.0;
 
         if (values is Map) {
-          volAfter = double.tryParse(TextConvertHelper().cleanNumber(values['volume'] ?? '0')) ?? 0.0;
-          hAfter = double.tryParse(TextConvertHelper().cleanNumber(values['height'] ?? '0')) ?? 0.0;
+          volAfter = double.tryParse(TextConvertHelper().cleanNumber((values['volume'] ?? '0').toString())) ?? 0.0;
+          hAfter = double.tryParse(TextConvertHelper().cleanNumber((values['height'] ?? '0').toString())) ?? 0.0;
         }
 
-        double volBefore = volBeforeMap[tankCode.replaceAll(' ', '_')] ?? 0.0;
-        double hBefore = heightBeforeMap[tankCode.replaceAll(' ', '_')] ?? 0.0;
-        double volIoTBefore = volBeforeIoTMap[tankCode.replaceAll(' ', '_')] ?? 0.0;
-        double hIoTBefore = heightBeforeIoTMap[tankCode.replaceAll(' ', '_')] ?? 0.0;
+        double volBefore = _lookupTankValue(volBeforeMap, tankCode);
+        double hBefore = _lookupTankValue(heightBeforeMap, tankCode);
+        double volIoTBefore = _lookupTankValue(volBeforeIoTMap, tankCode);
+        double hIoTBefore = _lookupTankValue(heightBeforeIoTMap, tankCode);
 
         restoredList.add(FillingModel(
             transactionId: activeNoBast.value,
@@ -180,6 +200,9 @@ class PenerimaanVerifikasiBastController extends GetxController {
       currentTransaction.value = trx;
       final detail = trx.dataSebelum;
       if (detail != null) {
+        if (activeNoPO.value.isEmpty && detail.purchNo != null && detail.purchNo!.isNotEmpty) {
+          activeNoPO.value = detail.purchNo!;
+        }
         if (detail.storageCode != null && detail.storageCode!.isNotEmpty) {
           selectedStorage.value = detail.storageCode!;
         }

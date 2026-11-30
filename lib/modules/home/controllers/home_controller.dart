@@ -1171,10 +1171,18 @@ class HomeController extends GetxController {
             });
             return;
           } else if (subStatus == 'penerimaan_setelah') {
-            Get.toNamed(Routes.PENERIMAAN_SETELAH, arguments: {'noBast': localTrx.noBast});
+            Get.toNamed(Routes.PENERIMAAN_SETELAH, arguments: {
+              'noBast': localTrx.noBast,
+              'noPO': localTrx.dataSebelum?.purchNo ?? '',
+              'storage_code': localTrx.dataSebelum?.storageCode ?? '',
+            });
             return;
           } else if (subStatus == 'verifikasi_bast') {
-            Get.toNamed(Routes.PENERIMAAAN_VERIFIKASI_BAST, arguments: {'noBast': localTrx.noBast});
+            Get.toNamed(Routes.PENERIMAAAN_VERIFIKASI_BAST, arguments: {
+              'noBast': localTrx.noBast,
+              'noPO': localTrx.dataSebelum?.purchNo ?? '',
+              'storageCode': localTrx.dataSebelum?.storageCode ?? '',
+            });
             return;
           }
         }

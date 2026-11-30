@@ -34,6 +34,7 @@ class PenerimaanSetelahController extends GetxController {
 
   // --- STATE IoT vs MANUAL ---
   bool _isInjectingApiData = false;
+  bool _isRestoringDraft = false;
 
   // --- DATA SEBELUM ---
   final manualBeforeList = <Map<String, dynamic>>[].obs;
@@ -62,12 +63,12 @@ class PenerimaanSetelahController extends GetxController {
 
   void _checkArgumentsAndLoad() async {
     if (Get.arguments != null && Get.arguments is Map) {
-      String? noBastArg = Get.arguments['noBast'];
-      String? noPOArg = Get.arguments['noPO'];
+      String? noBastArg = Get.arguments['noBast']?.toString();
+      String? noPOArg = Get.arguments['noPO']?.toString();
 
-      if (noBastArg != null && noBastArg.isNotEmpty && noPOArg != null && noPOArg.isNotEmpty) {
+      if (noBastArg != null && noBastArg.isNotEmpty) {
         await _initializeRepository();
-        _loadTransactionData(noBastArg, noPOArg);
+        _loadTransactionData(noBastArg, noPOArg ?? '');
       } else {
         _handleErrorData("No. Dokumen tidak ditemukan.");
       }
@@ -97,6 +98,10 @@ class PenerimaanSetelahController extends GetxController {
         final trx = await _repository.getTransaction(activeNoBast);
         currentTransaction = trx;
 
+        if (activeNoPO.isEmpty && trx?.dataSebelum?.purchNo != null) {
+          activeNoPO = trx!.dataSebelum!.purchNo!;
+        }
+
         String? jsonManualString;
         String? jsonIoTString;
 
@@ -117,9 +122,13 @@ class PenerimaanSetelahController extends GetxController {
         _processManualBeforeData(jsonManualString);
         _processIotBeforeData(jsonIoTString);
 
-        if (trx != null && trx.dataSebelum != null && trx.dataSebelum!.storageCode != null) {
-          _initializeTankUI(trx.dataSebelum!.storageCode!);
+        String storageForInit = trx?.dataSebelum?.storageCode ?? '';
+        if (storageForInit.isEmpty && Get.arguments is Map) {
+          storageForInit =
+              (Get.arguments['storage_code'] ?? Get.arguments['storageCode'] ?? '')
+                  .toString();
         }
+        _initializeTankUI(storageForInit);
 
         await _restoreDraft();
         _setInitialSyncTime();
@@ -182,16 +191,29 @@ class PenerimaanSetelahController extends GetxController {
   Future<void> _restoreDraft() async {
     final draftData = await _repository.getDraft(activeNoBast);
     if (draftData != null) {
-      draftData.forEach((tankCode, values) {
-        if (manualInputControllers.containsKey(tankCode)) {
-          if (values is Map) {
-            String draftVol = values['volume']?.toString() ?? '';
-            String draftHeight = values['height']?.toString() ?? '';
-            manualInputControllers[tankCode]?['volume']?.text = draftVol.isNotEmpty ? draftVol : '0';
-            manualInputControllers[tankCode]?['height']?.text = draftHeight.isNotEmpty ? draftHeight : '0';
+      _isRestoringDraft = true;
+      _isInjectingApiData = true;
+      try {
+        draftData.forEach((tankCodeRaw, values) {
+          final rawKey = tankCodeRaw.toString();
+          final matchedKey = manualInputControllers.containsKey(rawKey)
+              ? rawKey
+              : (manualInputControllers.containsKey(rawKey.replaceAll(' ', '_'))
+                  ? rawKey.replaceAll(' ', '_')
+                  : rawKey.replaceAll('_', ' '));
+          if (manualInputControllers.containsKey(matchedKey)) {
+            if (values is Map) {
+              String draftVol = values['volume']?.toString() ?? '';
+              String draftHeight = values['height']?.toString() ?? '';
+              manualInputControllers[matchedKey]?['volume']?.text = draftVol.isNotEmpty ? draftVol : '0';
+              manualInputControllers[matchedKey]?['height']?.text = draftHeight.isNotEmpty ? draftHeight : '0';
+            }
           }
-        }
-      });
+        });
+      } finally {
+        _isInjectingApiData = false;
+        _isRestoringDraft = false;
+      }
       _updateTotalManual();
     }
   }
@@ -271,18 +293,22 @@ class PenerimaanSetelahController extends GetxController {
       volCtrl.addListener(() {
         _updateTotalManual();
         refreshTrigger.value++;
-        _saveCurrentProgressToDraft();
+        if (!_isRestoringDraft) {
+          _saveCurrentProgressToDraft();
+        }
       });
 
       heightCtrl.addListener(() {
         refreshTrigger.value++;
 
-        if (!_isInjectingApiData) {
+        if (!_isInjectingApiData && !_isRestoringDraft) {
           int currentCapacity = _tankCapacities[code] ?? 0;
           _onHeightInputChanged(code, heightCtrl.text, volCtrl, currentCapacity);
         }
 
-        _saveCurrentProgressToDraft();
+        if (!_isRestoringDraft) {
+          _saveCurrentProgressToDraft();
+        }
       });
 
       manualInputControllers[code] = {'volume': volCtrl, 'height': heightCtrl};
@@ -341,7 +367,7 @@ class PenerimaanSetelahController extends GetxController {
     });
   }
 
-  void _saveCurrentProgressToDraft() {
+  Future<void> _saveCurrentProgressToDraft() async {
     if (_currentUsername.isEmpty || activeNoBast.isEmpty) return;
     Map<String, dynamic> formData = {};
 
@@ -352,7 +378,7 @@ class PenerimaanSetelahController extends GetxController {
       };
     });
 
-    _repository.saveDraft(activeNoBast, formData);
+    await _repository.saveDraft(activeNoBast, formData);
   }
 
   // --- LOGIC SENSOR IoT ---
@@ -513,7 +539,48 @@ class PenerimaanSetelahController extends GetxController {
     return results;
   }
 
+  Future<void> _flushPendingHeightCalibrations() async {
+    for (final timer in _debounceTimers.values) {
+      timer.cancel();
+    }
+    _debounceTimers.clear();
+
+    for (final code in activeTankCodes) {
+      final ctrls = manualInputControllers[code];
+      if (ctrls == null) continue;
+      final volCtrl = ctrls['volume']!;
+      final heightCtrl = ctrls['height']!;
+
+      final double currentVol =
+          double.tryParse(TextConvertHelper().cleanNumber(volCtrl.text)) ?? 0.0;
+      final double currentHeight = double.tryParse(
+              TextConvertHelper().cleanNumber(heightCtrl.text)) ??
+          0.0;
+
+      if (currentHeight > 0 && currentVol <= 0) {
+        final int capacity = _tankCapacities[code] ?? 0;
+        double? literResult =
+            await _repository.getLiterFromCalibration(capacity, currentHeight);
+        literResult ??=
+            CalibrationHelper.getVolumeByHeight(capacity, currentHeight.toInt());
+        if (literResult > 0) {
+          _isInjectingApiData = true;
+          try {
+            volCtrl.text = TextConvertHelper().formatNumber(literResult);
+          } finally {
+            _isInjectingApiData = false;
+          }
+        }
+      }
+    }
+    _updateTotalManual();
+  }
+
   void goToVerification() async {
+    // Pastikan hasil kalibrasi tinggi->liter yang masih di dalam debounce 800ms
+    // selesai dihitung dulu agar volume tidak terbaca 0.
+    await _flushPendingHeightCalibrations();
+
     bool isValid = true;
     String errorMessage = "";
 
@@ -532,7 +599,7 @@ class PenerimaanSetelahController extends GetxController {
 
       double? volVal = double.tryParse(TextConvertHelper().cleanNumber(volTxt));
       double? heightVal =
-          double.tryParse(heightTxt.replaceAll(',', '.'));
+          double.tryParse(TextConvertHelper().cleanNumber(heightTxt));
 
       if (volVal == null || heightVal == null) {
         isValid = false;
@@ -551,6 +618,9 @@ class PenerimaanSetelahController extends GetxController {
       return;
     }
 
+    // Pastikan draft sesudah tersimpan utuh di Hive sebelum pindah ke Verifikasi BAST
+    await _saveCurrentProgressToDraft();
+
     try {
       await _repository.updateTransactionStatus(activeNoBast, 'verifikasi_bast');
     } catch (e) {
@@ -566,7 +636,7 @@ class PenerimaanSetelahController extends GetxController {
             TextConvertHelper().cleanNumber(ctrls['volume']!.text)) ??
             0.0,
         'height': double.tryParse(
-            ctrls['height']!.text.trim().replaceAll(',', '.')) ??
+            TextConvertHelper().cleanNumber(ctrls['height']!.text)) ??
             0.0,
       };
     });

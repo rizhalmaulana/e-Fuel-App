@@ -282,7 +282,7 @@ class PengembalianProsesView extends GetView<PengembalianProsesController> {
   }
 
   Widget _buildCameraBox() {
-    return _buildPhotoBox(1, controller.foto1Path, 'Foto Pengambilan Solar');
+    return _buildPhotoBox(1, controller.foto1Path, 'Foto Pengembalian Solar');
   }
 
   Widget _buildPhotoBox(int index, RxnString pathObs, String title) {

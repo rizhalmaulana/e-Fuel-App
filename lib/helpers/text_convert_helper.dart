@@ -24,8 +24,18 @@ class TextConvertHelper {
   }
 
   String cleanNumber(String value) {
-    if (value.isEmpty) return "0";
-    return value.replaceAll('.', '');
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return "0";
+    // Format Indonesia dengan koma desimal (mis. "1.250,5" atau "1250,5")
+    if (trimmed.contains(',')) {
+      return trimmed.replaceAll('.', '').replaceAll(',', '.');
+    }
+    // Format desimal bertitik standar (1-2 digit desimal, mis. "125.5" / "68.96")
+    if (RegExp(r'^-?\d+\.\d{1,2}$').hasMatch(trimmed)) {
+      return trimmed;
+    }
+    // Format ribuan bertitik (mis. "1.000", "15.000", "1.250.000")
+    return trimmed.replaceAll('.', '');
   }
 
   String formatDate(String? dateString) {

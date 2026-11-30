@@ -49,7 +49,7 @@ class TransferProsesController extends GetxController {
       isTakingPhoto.value = true;
 
       final String? resultPath = await Get.to(() => const CustomCameraView(
-            label: "Foto Odometer Kendaraan",
+            label: "Foto Odometer Alat Berat",
           ));
 
       if (resultPath == null) {

@@ -126,7 +126,7 @@ class PengembalianProsesController extends GetxController {
             data.varianLiterTransfer.toDouble();
 
     if (foto1Path.value == null) {
-      _showError('Wajib melampirkan Foto Pengambilan Solar.');
+      _showError('Wajib melampirkan Foto Pengembalian Solar.');
       return;
     }
 
