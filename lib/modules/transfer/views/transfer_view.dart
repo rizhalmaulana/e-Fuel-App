@@ -6,6 +6,7 @@ import '../../../../configs/app_fonts.dart';
 import 'transfer_proses_view.dart' as e_fuel_transfer_proses;
 import '../controllers/transfer_proses_controller.dart' as e_fuel_transfer_proses_controller;
 import '../../../../datas/models/transfer/transfer_solar_model.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 
 class TransferView extends GetView<TransferController> {
   const TransferView({super.key});
@@ -113,19 +114,13 @@ class TransferView extends GetView<TransferController> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
-        child: Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 28),
-            child: Column(
+      builder: (sheetCtx) => SafeBottomSheetContainer(
+        topRadius: 20,
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+        child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -216,7 +211,6 @@ class TransferView extends GetView<TransferController> {
             ),
           ],
         ),
-          ),
         ),
       ),
     );

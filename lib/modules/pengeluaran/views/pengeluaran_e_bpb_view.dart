@@ -6,6 +6,7 @@ import 'package:e_fuel/configs/app_fonts.dart';
 import 'package:signature/signature.dart';
 import '../../../datas/models/pengeluaran/pengeluaran_daily_model.dart';
 import '../../../datas/models/pengeluaran/pengeluaran_outstanding_model.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 import '../controllers/pengeluaran_e_bpb_controller.dart';
 
 class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
@@ -338,6 +339,7 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
       picked = await showModalBottomSheet<PengeluaranOutstandingModel>(
         context: context,
         useRootNavigator: true,
+        useSafeArea: true,
         isScrollControlled: true,
         isDismissible: true,
         enableDrag: true,
@@ -353,16 +355,10 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
             }
           }
 
-          return SafeArea(
-            top: false,
-            child: Material(
-              color: Colors.white,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(20)),
-              clipBehavior: Clip.antiAlias,
-              child: SizedBox(
-                height: MediaQuery.of(sheetCtx).size.height * 0.62,
-                child: Column(
+          return SafeBottomSheetContainer(
+            topRadius: 20,
+            heightFactor: 0.62,
+            child: Column(
                   children: [
                     const SizedBox(height: 10),
                     Container(
@@ -603,8 +599,6 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                     ),
                   ],
                 ),
-              ),
-            ),
           );
         },
       );

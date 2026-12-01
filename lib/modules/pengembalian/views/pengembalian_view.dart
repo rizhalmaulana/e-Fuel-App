@@ -6,6 +6,7 @@ import '../../../configs/app_fonts.dart';
 import '../../../datas/models/pengembalian/pengembalian_solar_model.dart';
 import '../controllers/pengembalian_controller.dart';
 import '../../../routes/app_pages.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 import 'package:sticky_headers/sticky_headers.dart';
 
 class PengembalianView extends GetView<PengembalianController> {
@@ -171,19 +172,13 @@ class PengembalianView extends GetView<PengembalianController> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
-        child: Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 28),
-            child: Column(
+      builder: (sheetCtx) => SafeBottomSheetContainer(
+        topRadius: 20,
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+        child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -274,7 +269,6 @@ class PengembalianView extends GetView<PengembalianController> {
             ),
           ],
         ),
-          ),
         ),
       ),
     );

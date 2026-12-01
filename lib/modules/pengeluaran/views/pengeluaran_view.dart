@@ -9,6 +9,7 @@ import '../../../configs/app_fonts.dart';
 import '../../../datas/models/master_io/master_io_model.dart';
 import '../../../helpers/decimal_input_formatter.dart';
 import '../../../widgets/component/auto_scroll_text.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 import '../controllers/pengeluaran_controller.dart';
 
 class PengeluaranView extends GetView<PengeluaranController> {
@@ -313,18 +314,14 @@ class PengeluaranView extends GetView<PengeluaranController> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
-        child: Material(
-          color: AppColors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          clipBehavior: Clip.antiAlias,
-          child: SizedBox(
-            height: MediaQuery.of(sheetCtx).size.height * 0.78,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Column(
+      builder: (sheetCtx) => SafeBottomSheetContainer(
+        backgroundColor: AppColors.white,
+        topRadius: 20,
+        heightFactor: 0.78,
+        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Handle bar
@@ -530,9 +527,6 @@ class PengeluaranView extends GetView<PengeluaranController> {
             ),
           ],
         ),
-            ),
-          ),
-        ),
       ),
     ).whenComplete(() {
       Future.delayed(const Duration(milliseconds: 350), searchC.dispose);
@@ -587,18 +581,14 @@ class PengeluaranView extends GetView<PengeluaranController> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
-        child: Material(
-          color: AppColors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          clipBehavior: Clip.antiAlias,
-          child: SizedBox(
-            height: MediaQuery.of(sheetCtx).size.height * 0.72,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Column(
+      builder: (sheetCtx) => SafeBottomSheetContainer(
+        backgroundColor: AppColors.white,
+        topRadius: 20,
+        heightFactor: 0.72,
+        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
@@ -736,9 +726,6 @@ class PengeluaranView extends GetView<PengeluaranController> {
               }),
             ),
           ],
-        ),
-            ),
-          ),
         ),
       ),
     ).whenComplete(() {

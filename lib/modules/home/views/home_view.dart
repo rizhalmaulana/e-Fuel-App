@@ -8,6 +8,7 @@ import 'package:e_fuel/configs/app_colors.dart';
 import 'package:e_fuel/configs/app_fonts.dart';
 
 import '../../../helpers/text_convert_helper.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -854,19 +855,12 @@ class HomeView extends GetView<HomeController> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
-        child: Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24),
-            topRight: Radius.circular(24),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-            child: SingleChildScrollView(
+      builder: (sheetCtx) => SafeBottomSheetContainer(
+        topRadius: 24,
+        contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+        child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1054,8 +1048,6 @@ class HomeView extends GetView<HomeController> {
                 ),
               ),
             ],
-          ),
-            ),
           ),
         ),
       ),
