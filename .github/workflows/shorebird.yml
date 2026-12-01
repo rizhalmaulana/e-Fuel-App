@@ -46,6 +46,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: 🐘 Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: 💙 Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -82,11 +87,26 @@ jobs:
           echo "Mencoba membuat update OTA (Patch) untuk versi $RELEASE_VERSION..."
 
           set +e
-          shorebird patch android \
-            --release-version="$RELEASE_VERSION" \
-            --track=stable \
-            --allow-asset-diffs 2>&1 | tee patch_output.log
-          PATCH_EXIT=${PIPESTATUS[0]}
+          MAX_ATTEMPTS=2
+          ATTEMPT=1
+          PATCH_EXIT=1
+          while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+            shorebird patch android \
+              --release-version="$RELEASE_VERSION" \
+              --track=stable \
+              --allow-asset-diffs 2>&1 | tee patch_output.log
+            PATCH_EXIT=${PIPESTATUS[0]}
+
+            if [ "$PATCH_EXIT" -eq 0 ]; then
+              break
+            elif grep -qiE "status code 429|Too Many Requests" patch_output.log && [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+              echo "⚠️ Maven Central rate-limit (HTTP 429) terdeteksi. Menunggu 20 detik sebelum mencoba ulang (percobaan $((ATTEMPT + 1))/$MAX_ATTEMPTS)..."
+              sleep 20
+              ATTEMPT=$((ATTEMPT + 1))
+            else
+              break
+            fi
+          done
           set -e
 
           if [ "$PATCH_EXIT" -eq 0 ]; then
