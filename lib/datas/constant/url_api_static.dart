@@ -1,6 +1,6 @@
 class UrlApiStatic {
   // static const String API_END_POINT = 'https://digilink.teladanprima.com/api';
-  static const String API_END_POINT = 'http://192.168.1.39:8000/api';
+  static const String API_END_POINT = 'http://localhost:8000/api';
   static String TOKEN_API_KEY = r"Xy9$2fG7!LpQz#8VmRt6&NsWb@3KdEj4UhPoYxCq";
 
   static bool get isProd => API_END_POINT.contains('digilink.teladanprima.com');
