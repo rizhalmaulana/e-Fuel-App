@@ -37,7 +37,11 @@ import '../modules/report/views/report_penerimaan/report_detail_penerimaan_view.
 import '../modules/report/views/report_penerimaan/report_penerimaan_view.dart';
 import '../modules/report/views/report_pengeluaran/report_detail_pengeluaran_view.dart';
 import '../modules/report/views/report_pengeluaran/report_pengeluaran_view.dart';
+import '../modules/report/bindings/report_detail_ebpb_binding.dart';
+import '../modules/report/bindings/report_ebpb_binding.dart';
 import '../modules/report/bindings/report_transfer_binding.dart';
+import '../modules/report/views/report_ebpb/report_detail_ebpb_view.dart';
+import '../modules/report/views/report_ebpb/report_ebpb_view.dart';
 import '../modules/report/views/report_transfer/report_transfer_view.dart';
 import 'package:e_fuel/modules/splash/bindings/splash_binding.dart';
 import 'package:e_fuel/modules/splash/views/splash_view.dart';
@@ -76,6 +80,8 @@ class AppPages {
 
   static const REPORT_PENERIMAAN = Routes.REPORT_PENERIMAAN;
   static const REPORT_PENGELUARAN = Routes.REPORT_PENGELUARAN;
+  static const REPORT_EBPB = Routes.REPORT_EBPB;
+  static const REPORT_DETAIL_EBPB = Routes.REPORT_DETAIL_EBPB;
   static const REPORT_TRANSFER = Routes.REPORT_TRANSFER;
 
   static final routes = [
@@ -241,6 +247,20 @@ class AppPages {
       binding: ReportDetailPengeluaranBinding(),
       transition: Transition.downToUp,
       transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: Routes.REPORT_EBPB,
+      page: () => const ReportEbpbView(),
+      binding: ReportEbpbBinding(),
+      transition: Transition.downToUp,
+      transitionDuration: const Duration(milliseconds: 500),
+    ),
+    GetPage(
+      name: Routes.REPORT_DETAIL_EBPB,
+      page: () => const ReportDetailEbpbView(),
+      binding: ReportDetailEbpbBinding(),
+      transition: Transition.rightToLeftWithFade,
+      transitionDuration: const Duration(milliseconds: 400),
     ),
     GetPage(
       name: Routes.REPORT_TRANSFER,

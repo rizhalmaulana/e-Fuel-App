@@ -165,9 +165,19 @@ class ApprovalController extends GetxController {
               transactionType: transactionType,
             );
 
-            isFullApproved = approvalList.isNotEmpty &&
-                approvalList.every(
-                    (appv) => appv.statusApprove?.toUpperCase() == 'APPROVED');
+            if (approvalList.isNotEmpty) {
+              isFullApproved = approvalList.every(
+                  (appv) => appv.statusApprove?.toUpperCase() == 'APPROVED');
+            } else {
+              final updatedDetail =
+                  await _approvalService.getInboundOpenDetail(noBast);
+              final approvalsRaw = updatedDetail?['approvals'] as List?;
+              isFullApproved = approvalsRaw != null &&
+                  approvalsRaw.isNotEmpty &&
+                  approvalsRaw.every((appv) =>
+                      appv['status_approve']?.toString().toUpperCase() ==
+                      'APPROVED');
+            }
 
             if (isFullApproved) {
               downloadedFilePath =
@@ -196,7 +206,7 @@ class ApprovalController extends GetxController {
               message: "Dokumen berhasil diunduh.",
             );
             await Future.delayed(const Duration(milliseconds: 500));
-            await OpenFilex.open(downloadedFilePath);
+            await OpenFilex.open(downloadedFilePath, type: 'application/pdf');
           } else {
             CustomSnackbar.showWarning(
               title: "Full Approved!",

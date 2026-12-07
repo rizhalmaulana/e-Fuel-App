@@ -12,8 +12,14 @@ class UrlApiStatic {
   static String buildDynamicUrl(String basePath, {String? noDoc}) {
     String fullUrl = API_END_POINT + basePath;
     if (basePath.contains('/transaksi-ebpb/export-pdf')) {
-      if (!isProd && noDoc != null && noDoc.isNotEmpty) {
-        return fullUrl.endsWith('/') ? "$fullUrl$noDoc" : "$fullUrl/$noDoc";
+      // Backend PROD & DEV selalu memakai query parameter ?no_doc=...
+      return fullUrl;
+    }
+    if (basePath.contains('/inbound-all-approved/export-pdf')) {
+      // Backend PROD & DEV selalu memakai path parameter /{no_doc}
+      if (noDoc != null && noDoc.isNotEmpty) {
+        final encoded = Uri.encodeComponent(noDoc);
+        return fullUrl.endsWith('/') ? "$fullUrl$encoded" : "$fullUrl/$encoded";
       }
       return fullUrl;
     }

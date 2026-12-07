@@ -893,46 +893,13 @@ class HomeController extends GetxController {
           statusApprove: "PENDING",
         );
 
-        Map<String, List<dynamic>> groupedEbpb = {};
-        for (var item in ebpbResult) {
-          String noDoc = item['no_doc'] ?? '-';
-          if (!groupedEbpb.containsKey(noDoc)) {
-            groupedEbpb[noDoc] = [];
-          }
-          groupedEbpb[noDoc]!.add(item);
-        }
-
-        groupedEbpb.forEach((noDoc, ebpbList) {
-          int getLevelNum(String levelStr) {
-            final match = RegExp(r'\d+').firstMatch(levelStr);
-            return match != null ? int.parse(match.group(0)!) : 99;
-          }
-
-          ebpbList.sort((a, b) {
-            int levelA = getLevelNum(a['level_approval']?.toString() ?? '');
-            int levelB = getLevelNum(b['level_approval']?.toString() ?? '');
-            return levelA.compareTo(levelB);
-          });
-
-          final activePendingNode = ebpbList.first;
-          final activeLevelNum = getLevelNum(activePendingNode['level_approval']?.toString() ?? '');
-          final userLevelNum = getLevelNum(userLevel);
-
-          if (activeLevelNum == userLevelNum) {
-            String dateRaw = activePendingNode['created_at'] ?? activePendingNode['tgl_approve'] ?? DateTime.now().toString();
-            tempApproval.add({
-              'noBast': noDoc,
-              'title': 'Approval E-BPB',
-              'type': 'EBPB',
-              'date': TextConvertHelper().formatDate(dateRaw),
-              'rawDate': DateTime.tryParse(dateRaw) ?? DateTime.now(),
-              'status': activePendingNode['status_approve'] ?? 'PENDING',
-              'unit': kodeUnit,
-              'id': activePendingNode['id'],
-              'source': 'api_ebpb',
-            });
-          }
-        });
+        tempApproval.addAll(
+          filterActivePendingEbpbApprovals(
+            ebpbResult: ebpbResult,
+            userLevel: userLevel,
+            kodeUnit: kodeUnit,
+          ),
+        );
       } catch (e) {
         print("⚠️ Gagal memuat Approval E-BPB: $e");
       }
@@ -948,6 +915,91 @@ class HomeController extends GetxController {
       print("Error loading approval transactions: $e");
       if (throwOnError) rethrow;
     }
+  }
+
+  /// Memetakan & memfilter daftar approval E-BPB yang aktif pada giliran `userLevel`.
+  /// Mendukung respons API bersarang (`item['approvals']` array) maupun datar.
+  static List<Map<String, dynamic>> filterActivePendingEbpbApprovals({
+    required List<dynamic> ebpbResult,
+    required String userLevel,
+    required String kodeUnit,
+  }) {
+    int getLevelNum(String levelStr) {
+      final match = RegExp(r'\d+').firstMatch(levelStr);
+      return match != null ? int.parse(match.group(0)!) : 99;
+    }
+
+    final Map<String, List<Map<String, dynamic>>> groupedEbpb = {};
+
+    for (final rawItem in ebpbResult) {
+      if (rawItem is! Map) continue;
+      final item = Map<String, dynamic>.from(rawItem);
+      final String noDoc = item['no_doc']?.toString() ?? '-';
+      final bucket = groupedEbpb.putIfAbsent(noDoc, () => []);
+
+      final approvalsRaw = item['approvals'];
+      if (approvalsRaw is List) {
+        for (final rawApp in approvalsRaw) {
+          if (rawApp is! Map) continue;
+          final app = Map<String, dynamic>.from(rawApp);
+          final status =
+              (app['status_approve']?.toString() ?? 'PENDING').toUpperCase();
+          if (status != 'PENDING') continue;
+
+          bucket.add({
+            ...app,
+            'no_doc': app['no_doc'] ?? noDoc,
+            'date_inbound': app['date_inbound'] ?? item['date_inbound'],
+            'unit': app['unit'] ?? item['unit'],
+          });
+        }
+      } else {
+        final status =
+            (item['status_approve']?.toString() ?? 'PENDING').toUpperCase();
+        if (status == 'PENDING') {
+          bucket.add(item);
+        }
+      }
+    }
+
+    final int userLevelNum = getLevelNum(userLevel);
+    final List<Map<String, dynamic>> results = [];
+
+    groupedEbpb.forEach((noDoc, ebpbList) {
+      if (ebpbList.isEmpty) return;
+
+      ebpbList.sort((a, b) {
+        final int levelA = getLevelNum(a['level_approval']?.toString() ?? '');
+        final int levelB = getLevelNum(b['level_approval']?.toString() ?? '');
+        return levelA.compareTo(levelB);
+      });
+
+      final activePendingNode = ebpbList.first;
+      final int activeLevelNum =
+          getLevelNum(activePendingNode['level_approval']?.toString() ?? '');
+
+      if (activeLevelNum == userLevelNum) {
+        final String dateRaw = (activePendingNode['date_inbound'] ??
+                activePendingNode['created_at'] ??
+                activePendingNode['tgl_approve'] ??
+                DateTime.now().toString())
+            .toString();
+
+        results.add({
+          'noBast': noDoc,
+          'title': 'Approval E-BPB',
+          'type': 'EBPB',
+          'date': TextConvertHelper().formatDate(dateRaw),
+          'rawDate': DateTime.tryParse(dateRaw) ?? DateTime.now(),
+          'status': activePendingNode['status_approve'] ?? 'PENDING',
+          'unit': kodeUnit,
+          'id': activePendingNode['id'],
+          'source': 'api_ebpb',
+        });
+      }
+    });
+
+    return results;
   }
 
   Future<void> _loadServerOpenTransactions({bool throwOnError = false}) async {
@@ -1329,7 +1381,7 @@ class HomeController extends GetxController {
       case 'riwayat_pengeluaran': Get.toNamed(Routes.REPORT_PENGELUARAN); break;
       // case 'riwayat_transfer': Get.toNamed(Routes.REPORT_TRANSFER); break;
       case 'riwayat_transfer': _showDevelopmentModal(context); break;
-      case 'riwayat_e_bpb': _showDevelopmentModal(context); break;
+      case 'riwayat_e_bpb': Get.toNamed(Routes.REPORT_EBPB); break;
       default: _showDevelopmentModal(context);
     }
   }

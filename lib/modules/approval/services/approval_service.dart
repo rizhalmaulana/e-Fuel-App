@@ -50,50 +50,109 @@ class ApprovalService {
     }
   }
 
+  /// Menyusun URL & query parameter yang sesuai dengan kontrak backend PROD/DEV
+  /// untuk unduh PDF BAST (path param) dan PDF E-BPB (query param).
+  static ({String url, Map<String, dynamic>? queryParameters}) buildPdfDownloadRequest(
+    String noDoc, {
+    required bool isEbpb,
+  }) {
+    final endpoint = isEbpb
+        ? UrlApiStatic.API_EXPORT_EBPB_PDF_DOC
+        : UrlApiStatic.API_EXPORT_PDF_DOC;
+    final url = UrlApiStatic.buildDynamicUrl(endpoint, noDoc: noDoc);
+    final queryParams = isEbpb ? <String, dynamic>{'no_doc': noDoc} : null;
+    return (url: url, queryParameters: queryParams);
+  }
+
+  static String buildSafePdfFileName(String noDoc, {required bool isEbpb}) {
+    final safeDocName = noDoc
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+        .replaceAll(RegExp(r'_+'), '_')
+        .replaceAll(RegExp(r'^_|_$'), '');
+    final prefix = isEbpb ? 'EBPB' : 'BAST';
+    return '${prefix}_${safeDocName.isEmpty ? 'DOKUMEN' : safeDocName}.pdf';
+  }
+
+  static Future<bool> isValidPdfFile(File file) async {
+    if (!await file.exists()) return false;
+    final length = await file.length();
+    if (length < 5) return false;
+    final raf = await file.open();
+    try {
+      final header = await raf.read(4);
+      return header.length == 4 &&
+          header[0] == 0x25 && // %
+          header[1] == 0x50 && // P
+          header[2] == 0x44 && // D
+          header[3] == 0x46;   // F
+    } finally {
+      await raf.close();
+    }
+  }
+
   Future<String?> downloadPdfDocument(String noDoc, {bool isEbpb = false}) async {
     try {
       final auth = _loginService.getCurrentAuth();
-      
-      String endpoint = isEbpb 
-          ? UrlApiStatic.API_EXPORT_EBPB_PDF_DOC 
-          : UrlApiStatic.API_EXPORT_PDF_DOC;
+      final request = buildPdfDownloadRequest(noDoc, isEbpb: isEbpb);
 
-      String url = UrlApiStatic.buildDynamicUrl(endpoint, noDoc: noDoc);
-
-      Directory? dir;
+      // Gunakan direktori penyimpanan app yang selalu writable tanpa bentrok
+      // Scoped Storage Android 11-14+ (dan didukung FileProvider OpenFilex).
+      Directory? baseDir;
       if (Platform.isAndroid) {
-        dir = Directory('/storage/emulated/0/Download');
-        if (!await dir.exists()) {
-          dir = await getExternalStorageDirectory();
-        }
+        baseDir = await getExternalStorageDirectory() ??
+            await getApplicationDocumentsDirectory();
       } else {
-        dir = await getApplicationDocumentsDirectory();
+        baseDir = await getApplicationDocumentsDirectory();
       }
 
-      String safeDocName = noDoc.replaceAll('/', '_').replaceAll(' ', '');
-      String prefix = isEbpb ? 'EBPB' : 'BAST';
-      String savePath = '${dir?.path}/${prefix}_$safeDocName.pdf';
+      final targetDir = Directory('${baseDir.path}/Documents');
+      if (!await targetDir.exists()) {
+        await targetDir.create(recursive: true);
+      }
+
+      final fileName = buildSafePdfFileName(noDoc, isEbpb: isEbpb);
+      final savePath = '${targetDir.path}/$fileName';
 
       final response = await _apiClient.dio.download(
-        url,
+        request.url,
         savePath,
-        queryParameters: {
-          'no_doc': noDoc,
-        },
+        queryParameters: request.queryParameters,
         options: Options(
           headers: {
             "Authorization": "Bearer ${auth?.access ?? ''}",
+            "Accept": "application/pdf, */*",
           },
+          receiveTimeout: const Duration(seconds: 60),
         ),
       );
 
-      if (response.statusCode == 200) {
+      final savedFile = File(savePath);
+      if (response.statusCode == 200 && await isValidPdfFile(savedFile)) {
+        // Best-effort salin juga ke folder Download publik jika diizinkan OS
+        if (Platform.isAndroid) {
+          try {
+            final publicDownload = Directory('/storage/emulated/0/Download');
+            if (await publicDownload.exists()) {
+              await savedFile.copy('${publicDownload.path}/$fileName');
+            }
+          } catch (_) {
+            // Di Android 11+ Scoped Storage bisa menolak akses langsung ke /Download;
+            // file tetap aman di savePath & langsung terbuka lewat OpenFilex.
+          }
+        }
         print("✅ Berhasil download PDF: $savePath");
         return savePath;
       }
+
+      if (await savedFile.exists()) {
+        try {
+          await savedFile.delete();
+        } catch (_) {}
+      }
+      print("⚠️ Response PDF tidak valid (status=${response.statusCode}) untuk $noDoc");
       return null;
     } catch (e) {
-      _logError("downloadPdfDocument", e);
+      print("⚠️ [downloadPdfDocument] Gagal unduh PDF ($noDoc): $e");
       return null;
     }
   }
@@ -200,8 +259,10 @@ class ApprovalService {
         UrlApiStatic.API_END_POINT + UrlApiStatic.API_GET_APPROVAL_LIST_EBPB,
         queryParameters: {
           'kode_unit': kodeUnit,
-          'level_approval': levelApproval,
-          'status_approve': statusApprove,
+          if (levelApproval.trim().isNotEmpty)
+            'level_approval': levelApproval.trim(),
+          if (statusApprove.trim().isNotEmpty)
+            'status_approve': statusApprove.trim(),
         },
         options: Options(
           headers: {"Authorization": "Bearer $token"},

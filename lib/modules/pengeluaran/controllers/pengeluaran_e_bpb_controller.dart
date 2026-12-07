@@ -70,6 +70,100 @@ class PengeluaranEBpbController extends GetxController {
   var hasOutstandingPreviousDate = false.obs;
   var outstandingPreviousMessage = "".obs;
 
+  /// Mengembalikan tanggal kalender (tanpa komponen jam) dari string `yyyy-MM-dd`.
+  static DateTime? parseDateOnly(String? rawDate) {
+    final trimmed = (rawDate ?? '').trim();
+    if (trimmed.isEmpty) return null;
+    try {
+      final parsed = DateFormat('yyyy-MM-dd').parseStrict(trimmed);
+      return DateTime(parsed.year, parsed.month, parsed.day);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Menemukan tanggal outstanding terlama (yang memiliki `totalTransaksi > 0`).
+  static DateTime? findEarliestOutstandingDate(
+      List<PengeluaranOutstandingModel> outstandingItems) {
+    DateTime? earliest;
+    for (final item in outstandingItems) {
+      if ((item.totalTransaksi ?? 1) <= 0) continue;
+      final day = parseDateOnly(item.tanggalTransaksi);
+      if (day == null) continue;
+      if (earliest == null || day.isBefore(earliest)) {
+        earliest = day;
+      }
+    }
+    return earliest;
+  }
+
+  /// Validasi aturan E-BPB:
+  /// 1. Transaksi pada tanggal hari ini (atau ke depan) belum dapat dibuatkan E-BPB.
+  /// 2. Pembuatan E-BPB harus berurutan mulai dari tanggal outstanding terlama.
+  static EbpbDateValidationResult evaluateDateValidation({
+    required String selectedDateApi,
+    required List<PengeluaranOutstandingModel> outstandingItems,
+    DateTime? currentDate,
+  }) {
+    final now = currentDate ?? DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selectedDay = parseDateOnly(selectedDateApi) ?? today;
+
+    final earliestOutstanding = findEarliestOutstandingDate(outstandingItems);
+    final String? earliestDisplay = earliestOutstanding != null
+        ? DateFormat('dd/MM/yyyy').format(earliestOutstanding)
+        : null;
+
+    if (!selectedDay.isBefore(today)) {
+      if (earliestOutstanding != null && earliestOutstanding.isBefore(today)) {
+        return EbpbDateValidationResult(
+          isBlocked: true,
+          message:
+              'E-BPB tanggal hari ini belum dapat dibuat. Selesaikan dulu tanggal $earliestDisplay.',
+        );
+      }
+      return const EbpbDateValidationResult(
+        isBlocked: true,
+        message: 'E-BPB untuk tanggal hari ini belum dapat dibuat.',
+      );
+    }
+
+    if (earliestOutstanding != null &&
+        earliestOutstanding.isBefore(selectedDay)) {
+      return EbpbDateValidationResult(
+        isBlocked: true,
+        message:
+            'Selesaikan E-BPB tanggal terlama ($earliestDisplay) terlebih dahulu.',
+      );
+    }
+
+    return const EbpbDateValidationResult(isBlocked: false);
+  }
+
+  bool isOldestOutstandingDate(String rawDate) {
+    final day = parseDateOnly(rawDate);
+    if (day == null) return false;
+    final earliest = findEarliestOutstandingDate(outstandingList);
+    return earliest != null && day == earliest;
+  }
+
+  bool isDateTodayOrFuture(String rawDate) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = parseDateOnly(rawDate);
+    if (day == null) return false;
+    return !day.isBefore(today);
+  }
+
+  void _applyDateValidation(List<PengeluaranOutstandingModel> outstandingItems) {
+    final validation = evaluateDateValidation(
+      selectedDateApi: selectedDateApi.value,
+      outstandingItems: outstandingItems,
+    );
+    hasOutstandingPreviousDate.value = validation.isBlocked;
+    outstandingPreviousMessage.value = validation.message;
+  }
+
   var selectedDateDisplay = "".obs;
   var selectedDateApi = "".obs;
 
@@ -256,6 +350,7 @@ class PengeluaranEBpbController extends GetxController {
 
     selectedDateDisplay.value = formatOutstandingDate(rawDate);
     selectedDateApi.value = rawDate;
+    _applyDateValidation(outstandingList.toList());
     clearSearch();
     fetchDailyTransactions();
   }
@@ -263,6 +358,17 @@ class PengeluaranEBpbController extends GetxController {
   Future<void> fetchDailyTransactions() async {
     isLoading.value = true;
     try {
+      try {
+        final outstandingResult = await _apiService
+            .getOutstandingTransactions()
+            .timeout(const Duration(seconds: 12));
+        outstandingList.assignAll(outstandingResult);
+      } catch (_) {
+        // Tetap lanjut muat transaksi harian & gunakan cache outstandingList
+      }
+
+      _applyDateValidation(outstandingList.toList());
+
       var data = await _apiService
           .getDailyTransactions(
               dateInbound: selectedDateApi.value,
@@ -277,6 +383,7 @@ class PengeluaranEBpbController extends GetxController {
       _allDailyTransactions.clear();
       dailyTransactionList.clear();
       _calculateTotals();
+      _applyDateValidation(outstandingList.toList());
       CustomSnackbar.showError(
         title: "Gagal Memuat Data",
         message: NetworkErrorHelper.getFriendlyErrorMessage(e),
@@ -334,6 +441,13 @@ class PengeluaranEBpbController extends GetxController {
 
   Future<void> submitBpb() async {
     if (isSubmitting.value) return;
+    if (hasOutstandingPreviousDate.value) {
+      CustomSnackbar.showWarning(
+        title: "Tidak Bisa Submit",
+        message: outstandingPreviousMessage.value,
+      );
+      return;
+    }
     if (signatureController.isEmpty) {
       DialogFlexible.showInfo(
         title: "Tanda Tangan Kosong",
@@ -440,4 +554,14 @@ class PengeluaranEBpbController extends GetxController {
 
     return noDoc;
   }
+}
+
+class EbpbDateValidationResult {
+  final bool isBlocked;
+  final String message;
+
+  const EbpbDateValidationResult({
+    required this.isBlocked,
+    this.message = '',
+  });
 }

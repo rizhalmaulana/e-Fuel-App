@@ -231,7 +231,7 @@ class ApprovalEbpbController extends GetxController {
               message: "Dokumen E-BPB berhasil diunduh.",
             );
             await Future.delayed(const Duration(milliseconds: 500));
-            await OpenFilex.open(downloadedFilePath);
+            await OpenFilex.open(downloadedFilePath, type: 'application/pdf');
           } else {
             CustomSnackbar.showWarning(
               title: "Full Approved!",

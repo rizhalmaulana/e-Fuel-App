@@ -37,6 +37,9 @@ abstract class Routes {
   static const REPORT_PENGELUARAN = _Paths.REPORT_PENGELUARAN;
   static const REPORT_DETAIL_PENGELUARAN = _Paths.REPORT_DETAIL_PENGELUARAN;
 
+  static const REPORT_EBPB = _Paths.REPORT_EBPB;
+  static const REPORT_DETAIL_EBPB = _Paths.REPORT_DETAIL_EBPB;
+
   static const REPORT_TRANSFER = _Paths.REPORT_TRANSFER;
   static const SPLASH = _Paths.SPLASH;
 }
@@ -71,6 +74,9 @@ abstract class _Paths {
 
   static const REPORT_PENGELUARAN = '/report-pengeluaran';
   static const REPORT_DETAIL_PENGELUARAN = '/report-detail-pengeluaran';
+
+  static const REPORT_EBPB = '/report-ebpb';
+  static const REPORT_DETAIL_EBPB = '/report-detail-ebpb';
 
   static const REPORT_TRANSFER = '/report-transfer';
   static const SPLASH = '/splash';

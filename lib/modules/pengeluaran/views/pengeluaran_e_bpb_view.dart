@@ -127,10 +127,14 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                               color: AppColors.secondaryText,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              "Unit Operasional",
-                              style: AppFonts.fUrbanistMedium10
-                                  .copyWith(color: AppColors.secondaryText),
+                            Expanded(
+                              child: Text(
+                                "Unit Operasional",
+                                style: AppFonts.fUrbanistMedium10
+                                    .copyWith(color: AppColors.secondaryText),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ],
                         ),
@@ -516,6 +520,10 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                 controller.formatOutstandingDate(rawDate);
                             final isSelected =
                                 controller.selectedDateApi.value == rawDate;
+                            final isOldest =
+                                controller.isOldestOutstandingDate(rawDate);
+                            final isTodayOrFuture =
+                                controller.isDateTodayOrFuture(rawDate);
 
                             return Material(
                               color: isSelected
@@ -558,12 +566,73 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              displayDate,
-                                              style: AppFonts.fUrbanistBold14
-                                                  .copyWith(
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    displayDate,
+                                                    style: AppFonts
+                                                        .fUrbanistBold14
+                                                        .copyWith(
+                                                            color: AppColors
+                                                                .primaryText),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                if (isOldest &&
+                                                    !isTodayOrFuture) ...[
+                                                  const SizedBox(width: 6),
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2),
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors.primary
+                                                          .withOpacity(0.12),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              6),
+                                                    ),
+                                                    child: Text(
+                                                      "Terlama",
+                                                      style: AppFonts
+                                                          .fUrbanistBold10
+                                                          .copyWith(
+                                                        color:
+                                                            AppColors.primary,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ] else if (isTodayOrFuture) ...[
+                                                  const SizedBox(width: 6),
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2),
+                                                    decoration: BoxDecoration(
                                                       color: AppColors
-                                                          .primaryText),
+                                                          .alertSoftRed
+                                                          .withOpacity(0.12),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              6),
+                                                    ),
+                                                    child: Text(
+                                                      "Hari Ini",
+                                                      style: AppFonts
+                                                          .fUrbanistBold10
+                                                          .copyWith(
+                                                        color: AppColors
+                                                            .alertSoftRed,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
@@ -1438,24 +1507,28 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                   Obx(() {
                     if (controller.hasOutstandingPreviousDate.value) {
                       return Container(
-                        margin: const EdgeInsets.only(bottom: 14),
-                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.alertSoftRed.withOpacity(0.1),
+                          color: AppColors.alertSoftRed.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                              color: AppColors.alertSoftRed.withOpacity(0.45)),
+                              color: AppColors.alertSoftRed.withOpacity(0.4)),
                         ),
                         child: Row(
                           children: [
                             const Icon(Icons.warning_amber_rounded,
-                                color: AppColors.alertSoftRed),
+                                size: 20, color: AppColors.alertSoftRed),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 controller.outstandingPreviousMessage.value,
-                                style: AppFonts.fUrbanistMedium12
-                                    .copyWith(color: AppColors.alertSoftRed),
+                                style: AppFonts.fUrbanistMedium12.copyWith(
+                                  color: AppColors.alertSoftRed,
+                                  fontSize: 11.5,
+                                  height: 1.35,
+                                ),
                               ),
                             ),
                           ],
