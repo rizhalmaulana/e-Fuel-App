@@ -8,6 +8,7 @@ import '../../../configs/app_colors.dart';
 import '../../../configs/app_fonts.dart';
 import '../../../datas/models/widgets/capture_image_detail.dart';
 import '../../../helpers/decimal_input_formatter.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 import '../controllers/pengeluaran_verifikasi_doc_controller.dart';
 
 class PengeluaranVerifikasiDocView extends GetView<PengeluaranVerifikasiDocController> {
@@ -275,8 +276,11 @@ class PengeluaranVerifikasiDocView extends GetView<PengeluaranVerifikasiDocContr
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.of(context).padding.bottom),
+                  SafeBottomActionContainer(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                    border: Border(
+                      top: BorderSide(color: Colors.grey.shade200),
+                    ),
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(

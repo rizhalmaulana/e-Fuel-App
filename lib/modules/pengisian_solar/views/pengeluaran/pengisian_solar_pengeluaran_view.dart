@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:e_fuel/configs/app_colors.dart';
+import 'package:e_fuel/widgets/component/safe_bottom_sheet.dart';
 import 'package:e_fuel/configs/app_fonts.dart';
 import 'package:e_fuel/helpers/decimal_input_formatter.dart';
 import 'package:e_fuel/helpers/lotties_helper.dart';
@@ -434,6 +435,7 @@ class PengisianSolarPengeluaranView extends GetView<PengisianSolarPengeluaranCon
           ),
         ),
         body: SafeArea(
+          bottom: false,
           child: Stack(
             children: [
               Column(
@@ -454,12 +456,10 @@ class PengisianSolarPengeluaranView extends GetView<PengisianSolarPengeluaranCon
                   ),
 
                   // Footer Button
-                  Container(
-                    padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
-                    decoration: const BoxDecoration(
-                      color: AppColors.white,
-                      border: Border(top: BorderSide(color: Color(0xFFEEEEEE))),
-                    ),
+                  SafeBottomActionContainer(
+                    backgroundColor: AppColors.white,
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                    border: const Border(top: BorderSide(color: Color(0xFFEEEEEE))),
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(

@@ -8,6 +8,7 @@ import 'transfer_konfirmasi_view.dart';
 import '../controllers/transfer_konfirmasi_controller.dart';
 
 import '../../../../datas/models/transfer/transfer_solar_model.dart';
+import '../../../../widgets/component/safe_bottom_sheet.dart';
 
 class TransferLoadingView extends StatelessWidget {
   final TransferSolarModel data;
@@ -107,19 +108,16 @@ class TransferLoadingView extends StatelessWidget {
             ),
           ),
           // Bottom Action Container with Shadow
-          Container(
-            padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + MediaQuery.of(context).padding.bottom),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.15),
-                  offset: const Offset(0, -4),
-                  blurRadius: 10,
-                  spreadRadius: 2,
-                )
-              ],
-            ),
+          SafeBottomActionContainer(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.15),
+                offset: const Offset(0, -4),
+                blurRadius: 10,
+                spreadRadius: 2,
+              )
+            ],
             child: SizedBox(
               width: double.infinity,
               height: 52,

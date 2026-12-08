@@ -241,7 +241,9 @@ class ReportDetailPenerimaanView extends GetView<ReportDetailPenerimaanControlle
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Obx(() {
+      body: SafeArea(
+        top: false,
+        child: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator(color: AppColors.primary));
         }
@@ -254,7 +256,7 @@ class ReportDetailPenerimaanView extends GetView<ReportDetailPenerimaanControlle
         }
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             _buildSection("Informasi Dokumen", [
               _buildRow("No. Dokumen", _val(data['no_doc'])),
@@ -308,6 +310,7 @@ class ReportDetailPenerimaanView extends GetView<ReportDetailPenerimaanControlle
           ],
         );
       }),
+      ),
     );
   }
 }

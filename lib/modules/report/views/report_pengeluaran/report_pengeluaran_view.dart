@@ -250,7 +250,9 @@ class ReportPengeluaranView extends GetView<ReportPengeluaranController> {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Column(
+      body: SafeArea(
+        top: false,
+        child: Column(
         children: [
           _buildDateFilter(context),
           Expanded(
@@ -264,7 +266,7 @@ class ReportPengeluaranView extends GetView<ReportPengeluaranController> {
                 );
               }
               return ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 itemCount: controller.transactionList.length,
                 separatorBuilder: (c, i) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
@@ -274,6 +276,7 @@ class ReportPengeluaranView extends GetView<ReportPengeluaranController> {
             }),
           ),
         ],
+      ),
       ),
     );
   }

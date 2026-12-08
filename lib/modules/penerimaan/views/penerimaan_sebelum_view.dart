@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:e_fuel/configs/app_colors.dart';
+import 'package:e_fuel/widgets/component/safe_bottom_sheet.dart';
 import 'package:e_fuel/configs/app_fonts.dart';
 import 'package:e_fuel/configs/app_icons.dart';
 import 'package:e_fuel/helpers/decimal_input_formatter.dart';
@@ -130,21 +131,17 @@ class PenerimaanSebelumView extends GetView<PenerimaanSebelumController> {
   }
 
   Widget _buildBottomButtonSection(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-          20, 16, 20, 16 + MediaQuery.of(context).padding.bottom),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        // Shadow untuk memisahkan area tombol dengan konten (juga dipertegas)
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.15),
-            offset: const Offset(0, -4),
-            blurRadius: 10,
-            spreadRadius: 2,
-          )
-        ],
-      ),
+    return SafeBottomActionContainer(
+      backgroundColor: AppColors.white,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withOpacity(0.15),
+          offset: const Offset(0, -4),
+          blurRadius: 10,
+          spreadRadius: 2,
+        )
+      ],
       child: _buildStepButton(),
     );
   }

@@ -212,42 +212,44 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
           const SizedBox(height: 10),
           SizedBox(
             height: 42,
-            child: Obx(() => TextField(
-                  controller: controller.searchController,
-                  onChanged: (v) => controller.searchQuery.value = v,
-                  style: AppFonts.fUrbanistMedium12
-                      .copyWith(color: AppColors.primaryText),
-                  decoration: InputDecoration(
-                    hintText: 'Cari No. E-BPB, pembuat, atau supir...',
-                    hintStyle: AppFonts.fUrbanistRegular12
-                        .copyWith(color: Colors.grey.shade400),
-                    prefixIcon: const Icon(Icons.search,
-                        size: 18, color: AppColors.secondaryText),
-                    suffixIcon: controller.searchQuery.value.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close,
-                                size: 17, color: AppColors.secondaryText),
-                            onPressed: controller.clearSearch,
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: _pageBg,
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 0),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: _cardBorder),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: _cardBorder),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.primary),
-                    ),
-                  ),
-                )),
+            child: TextField(
+              controller: controller.searchController,
+              onChanged: (v) => controller.searchQuery.value = v,
+              style: AppFonts.fUrbanistMedium12
+                  .copyWith(color: AppColors.primaryText),
+              decoration: InputDecoration(
+                hintText: 'Cari No. E-BPB, pembuat, atau supir...',
+                hintStyle: AppFonts.fUrbanistRegular12
+                    .copyWith(color: Colors.grey.shade400),
+                prefixIcon: const Icon(Icons.search,
+                    size: 18, color: AppColors.secondaryText),
+                suffixIcon: Obx(
+                  () => controller.searchQuery.value.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close,
+                              size: 17, color: AppColors.secondaryText),
+                          onPressed: controller.clearSearch,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                filled: true,
+                fillColor: _pageBg,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: _cardBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: _cardBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: AppColors.primary),
+                ),
+              ),
+            ),
           ),
         ],
       ),

@@ -581,7 +581,10 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                                         TextOverflow.ellipsis,
                                                   ),
                                                 ),
-                                                if (isOldest && !isFuture) ...[
+                                                if (controller
+                                                        .isDateValidationEnabled &&
+                                                    isOldest &&
+                                                    !isFuture) ...[
                                                   const SizedBox(width: 6),
                                                   Container(
                                                     padding: const EdgeInsets
@@ -605,7 +608,9 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                                       ),
                                                     ),
                                                   ),
-                                                ] else if (isFuture) ...[
+                                                ] else if (controller
+                                                        .isDateValidationEnabled &&
+                                                    isFuture) ...[
                                                   const SizedBox(width: 6),
                                                   Container(
                                                     padding: const EdgeInsets
@@ -1547,19 +1552,15 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
           ),
         ),
         // Sticky Bottom Button
-        Container(
-          padding: EdgeInsets.fromLTRB(
-              16, 14, 16, 14 + MediaQuery.of(context).padding.bottom),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 10,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
+        SafeBottomActionContainer(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 10,
+              offset: const Offset(0, -4),
+            ),
+          ],
           child: SizedBox(
             width: double.infinity,
             height: 48,
@@ -1607,19 +1608,15 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
             ),
           ),
         ),
-        Container(
-          padding: EdgeInsets.fromLTRB(
-              16, 14, 16, 14 + MediaQuery.of(context).padding.bottom),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 10,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
+        SafeBottomActionContainer(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 10,
+              offset: const Offset(0, -4),
+            ),
+          ],
           child: SizedBox(
             width: double.infinity,
             height: 48,

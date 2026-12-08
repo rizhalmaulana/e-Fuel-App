@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../configs/app_colors.dart';
 import '../../../../configs/app_fonts.dart';
 import '../../../../datas/models/report/report_ebpb_model.dart';
+import '../../../../widgets/component/safe_bottom_sheet.dart';
 import '../../controllers/report_detail_ebpb_controller.dart';
 
 class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
@@ -144,53 +145,46 @@ class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
         if (controller.isLoading.value || data == null) {
           return const SizedBox.shrink();
         }
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: const Border(top: BorderSide(color: _cardBorder)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 10,
-                offset: const Offset(0, -3),
+        return SafeBottomActionContainer(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          border: const Border(top: BorderSide(color: _cardBorder)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, -3),
+            ),
+          ],
+          child: SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: controller.isDownloadingPdf.value
-                    ? null
-                    : controller.downloadAndOpenPdf,
-                icon: controller.isDownloadingPdf.value
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.description_outlined,
-                        size: 19, color: Colors.white),
-                label: Text(
-                  controller.isDownloadingPdf.value
-                      ? 'Mengunduh PDF...'
-                      : 'Unduh PDF E-BPB',
-                  style:
-                      AppFonts.fUrbanistBold14.copyWith(color: Colors.white),
-                ),
+              onPressed: controller.isDownloadingPdf.value
+                  ? null
+                  : controller.downloadAndOpenPdf,
+              icon: controller.isDownloadingPdf.value
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.description_outlined,
+                      size: 19, color: Colors.white),
+              label: Text(
+                controller.isDownloadingPdf.value
+                    ? 'Mengunduh PDF...'
+                    : 'Unduh PDF E-BPB',
+                style: AppFonts.fUrbanistBold14.copyWith(color: Colors.white),
               ),
             ),
           ),

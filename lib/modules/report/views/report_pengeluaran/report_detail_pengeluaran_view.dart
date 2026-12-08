@@ -256,7 +256,9 @@ class ReportDetailPengeluaranView extends GetView<ReportDetailPengeluaranControl
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Obx(() {
+      body: SafeArea(
+        top: false,
+        child: Obx(() {
         if (controller.isLoading.value) {
           return const Center(
               child: CircularProgressIndicator(color: AppColors.primaryOrange));
@@ -266,7 +268,7 @@ class ReportDetailPengeluaranView extends GetView<ReportDetailPengeluaranControl
         if (data.isEmpty) return const Center(child: Text("Data tidak tersedia"));
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           child: Column(
             children: [
               // INFORMASI UMUM
@@ -339,6 +341,7 @@ class ReportDetailPengeluaranView extends GetView<ReportDetailPengeluaranControl
           ),
         );
       }),
+      ),
     );
   }
 }

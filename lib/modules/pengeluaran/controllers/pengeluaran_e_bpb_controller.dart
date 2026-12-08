@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:signature/signature.dart';
 import '../../../configs/app_colors.dart';
+import '../../../configs/app_config.dart';
 import '../../../datas/models/bon_sementara/bon_sementara_model.dart';
 import '../../../datas/models/pengeluaran/pengeluaran_daily_model.dart';
 import '../../../datas/models/pengeluaran/pengeluaran_outstanding_model.dart';
@@ -97,7 +98,11 @@ class PengeluaranEBpbController extends GetxController {
     return earliest;
   }
 
-  /// Validasi aturan E-BPB:
+  /// Validasi tanggal E-BPB hanya aktif di mode Production (`AppConfig.isProd`).
+  /// Di mode DEV / LOKAL validasi dicopot untuk memudahkan pengujian.
+  bool get isDateValidationEnabled => AppConfig.isProd;
+
+  /// Validasi aturan E-BPB (aktif di Production):
   /// 1. Tanggal masa depan belum dapat dibuatkan E-BPB.
   /// 2. Pembuatan E-BPB wajib berurutan mulai dari tanggal outstanding terlama.
   ///    Tanggal hari ini diperbolehkan selama seluruh tanggal sebelumnya sudah selesai.
@@ -105,7 +110,13 @@ class PengeluaranEBpbController extends GetxController {
     required String selectedDateApi,
     required List<PengeluaranOutstandingModel> outstandingItems,
     DateTime? currentDate,
+    bool? isProduction,
   }) {
+    final enforceValidation = isProduction ?? AppConfig.isProd;
+    if (!enforceValidation) {
+      return const EbpbDateValidationResult(isBlocked: false);
+    }
+
     final now = currentDate ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final selectedDay = parseDateOnly(selectedDateApi) ?? today;

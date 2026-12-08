@@ -6,7 +6,7 @@ void main() {
   final todayRef = DateTime(2026, 12, 3, 10, 30);
 
   group('PengeluaranEBpbController.evaluateDateValidation', () {
-    test('allows selecting today when no older outstanding date exists', () {
+    test('allows selecting today in PROD when no older outstanding date exists', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-03',
         outstandingItems: [
@@ -16,24 +16,26 @@ void main() {
           ),
         ],
         currentDate: todayRef,
+        isProduction: true,
       );
 
       expect(result.isBlocked, isFalse);
       expect(result.message, isEmpty);
     });
 
-    test('allows selecting today when outstanding list is empty', () {
+    test('allows selecting today in PROD when outstanding list is empty', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-03',
         outstandingItems: const [],
         currentDate: todayRef,
+        isProduction: true,
       );
 
       expect(result.isBlocked, isFalse);
       expect(result.message, isEmpty);
     });
 
-    test('blocks selecting today when older outstanding date exists', () {
+    test('blocks selecting today in PROD when older outstanding date exists', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-03',
         outstandingItems: [
@@ -47,6 +49,7 @@ void main() {
           ),
         ],
         currentDate: todayRef,
+        isProduction: true,
       );
 
       expect(result.isBlocked, isTrue);
@@ -56,7 +59,7 @@ void main() {
       );
     });
 
-    test('blocks newer past date (02/12) when older date (05/11) is still outstanding', () {
+    test('blocks newer past date (02/12) in PROD when older date (05/11) is still outstanding', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-02',
         outstandingItems: [
@@ -74,13 +77,14 @@ void main() {
           ),
         ],
         currentDate: todayRef,
+        isProduction: true,
       );
 
       expect(result.isBlocked, isTrue);
       expect(result.message, contains('05/11/2026'));
     });
 
-    test('allows oldest outstanding past date (05/11)', () {
+    test('allows oldest outstanding past date (05/11) in PROD', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-11-05',
         outstandingItems: [
@@ -94,24 +98,26 @@ void main() {
           ),
         ],
         currentDate: todayRef,
+        isProduction: true,
       );
 
       expect(result.isBlocked, isFalse);
       expect(result.message, isEmpty);
     });
 
-    test('blocks future date cleanly', () {
+    test('blocks future date cleanly in PROD', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-04',
         outstandingItems: const [],
         currentDate: todayRef,
+        isProduction: true,
       );
 
       expect(result.isBlocked, isTrue);
       expect(result.message, 'E-BPB untuk tanggal mendatang belum dapat dibuat.');
     });
 
-    test('ignores outstanding entry with totalTransaksi == 0', () {
+    test('ignores outstanding entry with totalTransaksi == 0 in PROD', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-03',
         outstandingItems: [
@@ -125,9 +131,44 @@ void main() {
           ),
         ],
         currentDate: todayRef,
+        isProduction: true,
       );
 
       expect(result.isBlocked, isFalse);
+    });
+
+    test('disables older-date blocking completely in DEV/LOKAL mode', () {
+      final result = PengeluaranEBpbController.evaluateDateValidation(
+        selectedDateApi: '2026-12-03',
+        outstandingItems: [
+          PengeluaranOutstandingModel(
+            tanggalTransaksi: '2026-11-05',
+            totalTransaksi: 4,
+          ),
+        ],
+        currentDate: todayRef,
+        isProduction: false,
+      );
+
+      expect(result.isBlocked, isFalse);
+      expect(result.message, isEmpty);
+    });
+
+    test('disables future-date blocking completely in DEV/LOKAL mode', () {
+      final result = PengeluaranEBpbController.evaluateDateValidation(
+        selectedDateApi: '2026-12-10',
+        outstandingItems: [
+          PengeluaranOutstandingModel(
+            tanggalTransaksi: '2026-11-05',
+            totalTransaksi: 4,
+          ),
+        ],
+        currentDate: todayRef,
+        isProduction: false,
+      );
+
+      expect(result.isBlocked, isFalse);
+      expect(result.message, isEmpty);
     });
   });
 }

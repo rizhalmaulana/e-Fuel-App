@@ -4,6 +4,7 @@ import 'package:e_fuel/configs/app_colors.dart';
 import 'package:e_fuel/configs/app_fonts.dart';
 import '../../../routes/app_pages.dart';
 import '../../../widgets/component/penerimaan_step_view.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 import '../controllers/pengeluaran_tracking_controller.dart';
 
 class PengeluaranTrackingView extends GetView<PengeluaranTrackingController> {
@@ -150,18 +151,15 @@ class PengeluaranTrackingView extends GetView<PengeluaranTrackingController> {
   }
 
   Widget _buildBottomAction() {
-    return Container(
-      padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + MediaQuery.of(Get.context!).padding.bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, -4),
-          )
-        ],
-      ),
+    return SafeBottomActionContainer(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      boxShadow: const [
+        BoxShadow(
+          color: Colors.black12,
+          blurRadius: 10,
+          offset: Offset(0, -4),
+        )
+      ],
       child: SizedBox(
         width: double.infinity,
         child: Obx(() {

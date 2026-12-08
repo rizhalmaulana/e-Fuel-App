@@ -1,4 +1,5 @@
 import 'package:e_fuel/configs/app_colors.dart';
+import 'package:e_fuel/widgets/component/safe_bottom_sheet.dart';
 import 'package:e_fuel/configs/app_fonts.dart';
 import 'package:e_fuel/configs/app_lotties.dart';
 import 'package:e_fuel/helpers/lotties_helper.dart';
@@ -339,20 +340,17 @@ class PengisianSolarPenerimaanView extends GetView<PengisianSolarPenerimaanContr
   }
 
   Widget _buildBottomAction(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-          20, 16, 20, 16 + MediaQuery.of(context).padding.bottom),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.15),
-            offset: const Offset(0, -4),
-            blurRadius: 10,
-            spreadRadius: 2,
-          )
-        ],
-      ),
+    return SafeBottomActionContainer(
+      backgroundColor: AppColors.white,
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withOpacity(0.15),
+          offset: const Offset(0, -4),
+          blurRadius: 10,
+          spreadRadius: 2,
+        )
+      ],
       child: SizedBox(
         width: double.infinity,
         height: 50,

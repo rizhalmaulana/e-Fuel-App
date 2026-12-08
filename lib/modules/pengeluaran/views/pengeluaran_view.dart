@@ -320,7 +320,7 @@ class PengeluaranView extends GetView<PengeluaranController> {
         backgroundColor: AppColors.white,
         topRadius: 20,
         heightFactor: 0.78,
-        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -336,39 +336,38 @@ class PengeluaranView extends GetView<PengeluaranController> {
               ),
             ),
 
-            // Search field
-            Obx(() {
-              final hasFilter = controller.filterStatusUnit.value != null;
-              return TextField(
-                controller: searchC,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search,
-                      size: 20, color: AppColors.primaryOrange),
-                  hintText: "Cari Nama Unit / No IO / Plat...",
-                  hintStyle: AppFonts.fUrbanistLight12,
-                  isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                  filled: true,
-                  fillColor: Colors.grey.shade100,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide.none),
-                  suffixIcon: hasFilter
-                      ? IconButton(
-                          icon: const Icon(Icons.filter_alt_off_rounded,
-                              size: 18, color: AppColors.primaryOrange),
-                          tooltip: "Reset filter",
-                          onPressed: () {
-                            searchC.clear();
-                            controller.resetUnitFilters();
-                          },
-                        )
-                      : null,
-                ),
-                onChanged: (val) => controller.searchUnit(val),
-              );
-            }),
+            // Search field (hindari membungkus TextField dengan Obx agar fokus & keypad stabil)
+            TextField(
+              controller: searchC,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search,
+                    size: 20, color: AppColors.primaryOrange),
+                hintText: "Cari Nama Unit / No IO / Plat...",
+                hintStyle: AppFonts.fUrbanistLight12,
+                isDense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                filled: true,
+                fillColor: Colors.grey.shade100,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none),
+                suffixIcon: Obx(() {
+                  final hasFilter = controller.filterStatusUnit.value != null;
+                  if (!hasFilter) return const SizedBox.shrink();
+                  return IconButton(
+                    icon: const Icon(Icons.filter_alt_off_rounded,
+                        size: 18, color: AppColors.primaryOrange),
+                    tooltip: "Reset filter",
+                    onPressed: () {
+                      searchC.clear();
+                      controller.resetUnitFilters();
+                    },
+                  );
+                }),
+              ),
+              onChanged: (val) => controller.searchUnit(val),
+            ),
 
             const SizedBox(height: 12),
 
@@ -587,7 +586,7 @@ class PengeluaranView extends GetView<PengeluaranController> {
         backgroundColor: AppColors.white,
         topRadius: 20,
         heightFactor: 0.72,
-        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -763,7 +762,7 @@ class PengeluaranView extends GetView<PengeluaranController> {
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-            24, 0, 24, 30 + MediaQuery.of(context).padding.bottom),
+            24, 0, 24, 32 + computeSafeNavBottomInset(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

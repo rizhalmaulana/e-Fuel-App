@@ -258,6 +258,7 @@ class PengeluaranInputBonSementaraView
       context: context,
       barrierDismissible: true,
       builder: (dialogCtx) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -410,7 +411,9 @@ class PengeluaranInputBonSementaraView
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Column(
+      body: SafeArea(
+        top: false,
+        child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -451,6 +454,7 @@ class PengeluaranInputBonSementaraView
             ),
           ),
         ],
+      ),
       ),
     );
   }

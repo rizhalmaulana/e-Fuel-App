@@ -4,6 +4,7 @@ import '../controllers/transfer_proses_controller.dart';
 import '../../../../configs/app_colors.dart';
 import '../../../../configs/app_fonts.dart';
 import '../../../../widgets/component/auto_scroll_text.dart';
+import '../../../../widgets/component/safe_bottom_sheet.dart';
 
 class TransferProsesView extends GetView<TransferProsesController> {
   const TransferProsesView({super.key});
@@ -117,6 +118,7 @@ class TransferProsesView extends GetView<TransferProsesController> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Expanded(
@@ -254,19 +256,16 @@ class TransferProsesView extends GetView<TransferProsesController> {
             ),
             
             // Bottom Action Container (Sticky)
-            Container(
-              padding: EdgeInsets.fromLTRB(24, 16, 24, 16 + MediaQuery.of(context).padding.bottom),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.15),
-                    offset: const Offset(0, -4),
-                    blurRadius: 10,
-                    spreadRadius: 2,
-                  )
-                ],
-              ),
+            SafeBottomActionContainer(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.15),
+                  offset: const Offset(0, -4),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                )
+              ],
               child: SizedBox(
                 width: double.infinity,
                 height: 52,

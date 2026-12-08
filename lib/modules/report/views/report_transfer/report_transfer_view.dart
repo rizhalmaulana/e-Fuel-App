@@ -244,7 +244,9 @@ class ReportTransferView extends GetView<ReportTransferController> {
           onPressed: () => Get.back(),
         ),
       ),
-      body: Column(
+      body: SafeArea(
+        top: false,
+        child: Column(
         children: [
           _buildDateFilter(context),
           Expanded(
@@ -258,7 +260,7 @@ class ReportTransferView extends GetView<ReportTransferController> {
                 );
               }
               return ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 itemCount: controller.transactionList.length,
                 separatorBuilder: (c, i) => const SizedBox(height: 16),
                 itemBuilder: (context, index) {
@@ -268,6 +270,7 @@ class ReportTransferView extends GetView<ReportTransferController> {
             }),
           ),
         ],
+      ),
       ),
     );
   }

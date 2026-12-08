@@ -89,7 +89,7 @@ class TransferView extends GetView<TransferController> {
                   // Naikkan FAB saat tab "Menunggu Upload" menampilkan
                   // tombol "Upload Semua" di bawah agar tidak tertumpuk.
                   final bottomPadding =
-                      (isUploadTab && hasUploadButton) ? 90.0 : 0.0;
+                      (isUploadTab && hasUploadButton) ? 104.0 : 0.0;
                   return Padding(
                     padding: EdgeInsets.only(bottom: bottomPadding),
                     child: child!,
@@ -317,69 +317,63 @@ class TransferView extends GetView<TransferController> {
               },
             ),
           ),
-          Builder(
-            builder: (btnCtx) => Container(
-              padding: EdgeInsets.fromLTRB(
-                  24, 16, 24, 16 + MediaQuery.of(btnCtx).padding.bottom),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.15),
-                    offset: const Offset(0, -4),
-                    blurRadius: 10,
-                    spreadRadius: 2,
-                  )
-                ],
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: Obx(() {
-                  final checking = controller.isCheckingUpload.value;
-                  return ElevatedButton(
-                    onPressed: checking ? null : controller.uploadAllData,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      disabledBackgroundColor: Colors.green.withOpacity(0.65),
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+          SafeBottomActionContainer(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.15),
+                offset: const Offset(0, -4),
+                blurRadius: 10,
+                spreadRadius: 2,
+              )
+            ],
+            child: SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: Obx(() {
+                final checking = controller.isCheckingUpload.value;
+                return ElevatedButton(
+                  onPressed: checking ? null : controller.uploadAllData,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    disabledBackgroundColor: Colors.green.withOpacity(0.65),
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (checking) ...[
-                          const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (checking) ...[
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: Colors.white,
                           ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Memeriksa Jaringan...',
-                            style: AppFonts.fUrbanistBold16
-                                .copyWith(color: AppColors.white),
-                          ),
-                        ] else ...[
-                          const Icon(Icons.cloud_upload_outlined,
-                              color: Colors.white, size: 20),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Upload Semua',
-                            style: AppFonts.fUrbanistBold16
-                                .copyWith(color: AppColors.white),
-                          ),
-                        ],
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Memeriksa Jaringan...',
+                          style: AppFonts.fUrbanistBold16
+                              .copyWith(color: AppColors.white),
+                        ),
+                      ] else ...[
+                        const Icon(Icons.cloud_upload_outlined,
+                            color: Colors.white, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Upload Semua',
+                          style: AppFonts.fUrbanistBold16
+                              .copyWith(color: AppColors.white),
+                        ),
                       ],
-                    ),
-                  );
-                }),
-              ),
+                    ],
+                  ),
+                );
+              }),
             ),
           ),
         ],

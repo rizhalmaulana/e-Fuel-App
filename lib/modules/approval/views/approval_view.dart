@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:signature/signature.dart';
 import 'package:e_fuel/configs/app_colors.dart';
 import 'package:e_fuel/configs/app_fonts.dart';
+import 'package:e_fuel/widgets/component/safe_bottom_sheet.dart';
 import '../controllers/approval_controller.dart';
 
 class ApprovalView extends GetView<ApprovalController> {
@@ -161,22 +162,17 @@ class ApprovalView extends GetView<ApprovalController> {
   }
 
   Widget _buildBottomBar(int step) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: _cardBorder)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: step == 0
+    return SafeBottomActionContainer(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      border: const Border(top: BorderSide(color: _cardBorder)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.04),
+          blurRadius: 10,
+          offset: const Offset(0, -3),
+        ),
+      ],
+      child: step == 0
             ? SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -247,7 +243,6 @@ class ApprovalView extends GetView<ApprovalController> {
                   ),
                 ],
               ),
-      ),
     );
   }
 

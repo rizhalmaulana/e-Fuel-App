@@ -6,6 +6,7 @@ import 'package:marquee/marquee.dart';
 import '../../../configs/app_colors.dart';
 import '../../../configs/app_fonts.dart';
 import '../../../helpers/decimal_input_formatter.dart';
+import '../../../widgets/component/safe_bottom_sheet.dart';
 import '../controllers/pengembalian_proses_controller.dart';
 
 class PengembalianProsesView extends GetView<PengembalianProsesController> {
@@ -34,13 +35,13 @@ class PengembalianProsesView extends GetView<PengembalianProsesController> {
             }),
       ),
       body: SafeArea(
-        bottom: true,
+        bottom: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.only(
             left: 16,
             right: 16,
             top: 16,
-            bottom: 24 + MediaQuery.of(context).padding.bottom,
+            bottom: 32 + computeSafeNavBottomInset(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

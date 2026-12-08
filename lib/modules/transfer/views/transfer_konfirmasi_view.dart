@@ -4,6 +4,7 @@ import '../controllers/transfer_konfirmasi_controller.dart';
 import '../../../../configs/app_colors.dart';
 import '../../../../configs/app_fonts.dart';
 import '../../../../helpers/decimal_input_formatter.dart';
+import '../../../../widgets/component/safe_bottom_sheet.dart';
 
 class TransferKonfirmasiView extends GetView<TransferKonfirmasiController> {
   const TransferKonfirmasiView({super.key});
@@ -159,8 +160,14 @@ class TransferKonfirmasiView extends GetView<TransferKonfirmasiController> {
         ),
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            32 + computeSafeNavBottomInset(context),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
