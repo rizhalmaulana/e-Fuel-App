@@ -63,7 +63,7 @@ class ApprovalEbpbView extends GetView<ApprovalEbpbController> {
           child: Obx(() => _buildStepIndicator(controller.currentPage.value)),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+          icon: const Icon(Icons.arrow_back_ios,
               color: AppColors.primaryText, size: 19),
           onPressed: () {
             if (controller.currentPage.value > 0) {
@@ -151,7 +151,7 @@ class ApprovalEbpbView extends GetView<ApprovalEbpbController> {
           decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: isDone
-              ? const Icon(Icons.check_rounded, size: 13, color: Colors.white)
+              ? const Icon(Icons.check_circle_outline, size: 14, color: Colors.white)
               : Text(
                   '$index',
                   style: AppFonts.fUrbanistBold12.copyWith(color: fg, fontSize: 11),
@@ -289,7 +289,7 @@ class ApprovalEbpbView extends GetView<ApprovalEbpbController> {
           else
             _buildEmptyCard('Tidak ada rincian transaksi'),
           const SizedBox(height: 14),
-          _buildSectionHeader(Icons.fact_check_outlined, 'Riwayat Persetujuan'),
+          _buildSectionHeader(Icons.checklist_rtl_rounded, 'Riwayat Persetujuan'),
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
@@ -338,7 +338,7 @@ class ApprovalEbpbView extends GetView<ApprovalEbpbController> {
                     color: AppColors.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.receipt_long_rounded,
+                  child: const Icon(Icons.receipt_long,
                       color: AppColors.primary, size: 20),
                 ),
                 const SizedBox(width: 12),
@@ -461,7 +461,7 @@ class ApprovalEbpbView extends GetView<ApprovalEbpbController> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.refresh_rounded,
+                            const Icon(Icons.refresh,
                                 size: 14, color: AppColors.error),
                             const SizedBox(width: 4),
                             Text(
@@ -543,7 +543,7 @@ class ApprovalEbpbView extends GetView<ApprovalEbpbController> {
                   color: AppColors.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.receipt_long_rounded,
+                child: const Icon(Icons.receipt_long,
                     color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 12),
@@ -812,10 +812,10 @@ class ApprovalEbpbView extends GetView<ApprovalEbpbController> {
                 ? AppColors.error
                 : AppColors.primaryOrange;
         final statusIcon = status == 'APPROVED'
-            ? Icons.check_circle_rounded
+            ? Icons.check_circle
             : status == 'REJECTED'
-                ? Icons.cancel_rounded
-                : Icons.schedule_rounded;
+                ? Icons.cancel
+                : Icons.access_time_filled;
 
         return IntrinsicHeight(
           child: Row(

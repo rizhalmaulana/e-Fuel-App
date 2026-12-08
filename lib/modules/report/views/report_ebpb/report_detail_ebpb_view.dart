@@ -42,7 +42,7 @@ class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
         surfaceTintColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+          icon: const Icon(Icons.arrow_back_ios,
               color: AppColors.primaryText, size: 19),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -75,7 +75,7 @@ class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
                 const SizedBox(height: 12),
                 TextButton.icon(
                   onPressed: controller.fetchDetail,
-                  icon: const Icon(Icons.refresh_rounded,
+                  icon: const Icon(Icons.refresh,
                       size: 18, color: AppColors.primary),
                   label: Text(
                     'Muat Ulang',
@@ -116,7 +116,7 @@ class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
                   ),
                 const SizedBox(height: 14),
                 _buildSectionHeader(
-                    Icons.fact_check_outlined, 'Riwayat Persetujuan'),
+                    Icons.checklist_rtl_rounded, 'Riwayat Persetujuan'),
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
@@ -182,7 +182,7 @@ class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
                           color: Colors.white,
                         ),
                       )
-                    : const Icon(Icons.picture_as_pdf_rounded,
+                    : const Icon(Icons.description_outlined,
                         size: 19, color: Colors.white),
                 label: Text(
                   controller.isDownloadingPdf.value
@@ -236,7 +236,7 @@ class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
                   color: AppColors.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.receipt_long_rounded,
+                child: const Icon(Icons.receipt_long,
                     color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 12),
@@ -556,10 +556,10 @@ class ReportDetailEbpbView extends GetView<ReportDetailEbpbController> {
                 ? AppColors.error
                 : AppColors.primaryOrange;
         final statusIcon = app.statusApprove == 'APPROVED'
-            ? Icons.check_circle_rounded
+            ? Icons.check_circle
             : app.statusApprove == 'REJECTED'
-                ? Icons.cancel_rounded
-                : Icons.schedule_rounded;
+                ? Icons.cancel
+                : Icons.access_time_filled;
 
         return IntrinsicHeight(
           child: Row(

@@ -29,6 +29,9 @@ jobs:
       - name: 🔍 Run Flutter Analyze
         run: flutter analyze || true
 
+      - name: 🛡️ Check Shorebird Icon Safety
+        run: flutter test test/shorebird_icon_safety_test.dart
+
   # ==========================================
   # JOB 2: Build Shorebird & APK (Jalan jika Job 1 Selesai)
   # ==========================================
@@ -113,7 +116,7 @@ jobs:
             echo "✅ Shorebird OTA Patch berhasil dibuat untuk versi $RELEASE_VERSION."
           elif grep -qiE "no release|not found|does not exist|couldn't find|could not find|no matching release" patch_output.log; then
             echo "ℹ️ Release untuk versi $RELEASE_VERSION belum ada di Shorebird. Membuat Release APK baru..."
-            shorebird release android --artifact=apk --flutter-version=3.50.0
+            shorebird release android --artifact=apk --flutter-version=3.50.0 -- --no-tree-shake-icons
           else
             echo "❌ Shorebird Patch gagal dengan exit code $PATCH_EXIT (bukan karena release belum ada). Hentikan build agar tidak menimpa release yang sudah ada."
             exit "$PATCH_EXIT"

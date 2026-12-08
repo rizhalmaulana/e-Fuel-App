@@ -40,7 +40,7 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
         surfaceTintColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+          icon: const Icon(Icons.arrow_back_ios,
               color: AppColors.primaryText, size: 19),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -150,7 +150,7 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
                       child: Row(
                         children: [
                           Icon(
-                            Icons.calendar_today_rounded,
+                            Icons.calendar_today_outlined,
                             size: 16,
                             color: hasDate
                                 ? AppColors.primary
@@ -173,7 +173,7 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
                           if (hasDate)
                             GestureDetector(
                               onTap: controller.clearDateFilter,
-                              child: const Icon(Icons.close_rounded,
+                              child: const Icon(Icons.close,
                                   size: 16, color: AppColors.secondaryText),
                             ),
                         ],
@@ -194,7 +194,7 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.location_on_outlined,
+                    const Icon(Icons.location_on,
                         size: 15, color: AppColors.primary),
                     const SizedBox(width: 4),
                     Text(
@@ -221,11 +221,11 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
                     hintText: 'Cari No. E-BPB, pembuat, atau supir...',
                     hintStyle: AppFonts.fUrbanistRegular12
                         .copyWith(color: Colors.grey.shade400),
-                    prefixIcon: const Icon(Icons.search_rounded,
+                    prefixIcon: const Icon(Icons.search,
                         size: 18, color: AppColors.secondaryText),
                     suffixIcon: controller.searchQuery.value.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded,
+                            icon: const Icon(Icons.close,
                                 size: 17, color: AppColors.secondaryText),
                             onPressed: controller.clearSearch,
                           )
@@ -342,7 +342,7 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
                     color: AppColors.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: const Icon(Icons.receipt_long_rounded,
+                  child: const Icon(Icons.receipt_long,
                       size: 18, color: AppColors.primary),
                 ),
                 const SizedBox(width: 10),
@@ -366,7 +366,7 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded,
+                const Icon(Icons.chevron_right,
                     color: AppColors.secondaryText, size: 22),
               ],
             ),
@@ -374,7 +374,7 @@ class ReportEbpbView extends GetView<ReportEbpbController> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.apartment_rounded,
+                  const Icon(Icons.store_mall_directory_outlined,
                       size: 13, color: AppColors.secondaryText),
                   const SizedBox(width: 5),
                   Expanded(
