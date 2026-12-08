@@ -98,8 +98,9 @@ class PengeluaranEBpbController extends GetxController {
   }
 
   /// Validasi aturan E-BPB:
-  /// 1. Transaksi pada tanggal hari ini (atau ke depan) belum dapat dibuatkan E-BPB.
-  /// 2. Pembuatan E-BPB harus berurutan mulai dari tanggal outstanding terlama.
+  /// 1. Tanggal masa depan belum dapat dibuatkan E-BPB.
+  /// 2. Pembuatan E-BPB wajib berurutan mulai dari tanggal outstanding terlama.
+  ///    Tanggal hari ini diperbolehkan selama seluruh tanggal sebelumnya sudah selesai.
   static EbpbDateValidationResult evaluateDateValidation({
     required String selectedDateApi,
     required List<PengeluaranOutstandingModel> outstandingItems,
@@ -114,17 +115,17 @@ class PengeluaranEBpbController extends GetxController {
         ? DateFormat('dd/MM/yyyy').format(earliestOutstanding)
         : null;
 
-    if (!selectedDay.isBefore(today)) {
-      if (earliestOutstanding != null && earliestOutstanding.isBefore(today)) {
+    if (selectedDay.isAfter(today)) {
+      if (earliestOutstanding != null && !earliestOutstanding.isAfter(today)) {
         return EbpbDateValidationResult(
           isBlocked: true,
           message:
-              'E-BPB tanggal hari ini belum dapat dibuat. Selesaikan dulu tanggal $earliestDisplay.',
+              'Selesaikan E-BPB tanggal terlama ($earliestDisplay) terlebih dahulu.',
         );
       }
       return const EbpbDateValidationResult(
         isBlocked: true,
-        message: 'E-BPB untuk tanggal hari ini belum dapat dibuat.',
+        message: 'E-BPB untuk tanggal mendatang belum dapat dibuat.',
       );
     }
 
@@ -147,12 +148,12 @@ class PengeluaranEBpbController extends GetxController {
     return earliest != null && day == earliest;
   }
 
-  bool isDateTodayOrFuture(String rawDate) {
+  bool isDateFuture(String rawDate) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = parseDateOnly(rawDate);
     if (day == null) return false;
-    return !day.isBefore(today);
+    return day.isAfter(today);
   }
 
   void _applyDateValidation(List<PengeluaranOutstandingModel> outstandingItems) {

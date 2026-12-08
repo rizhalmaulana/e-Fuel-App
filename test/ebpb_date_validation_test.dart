@@ -6,7 +6,7 @@ void main() {
   final todayRef = DateTime(2026, 12, 3, 10, 30);
 
   group('PengeluaranEBpbController.evaluateDateValidation', () {
-    test('blocks selecting today even when no older outstanding date exists', () {
+    test('allows selecting today when no older outstanding date exists', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-03',
         outstandingItems: [
@@ -18,11 +18,22 @@ void main() {
         currentDate: todayRef,
       );
 
-      expect(result.isBlocked, isTrue);
-      expect(result.message, 'E-BPB untuk tanggal hari ini belum dapat dibuat.');
+      expect(result.isBlocked, isFalse);
+      expect(result.message, isEmpty);
     });
 
-    test('blocks selecting today and points to oldest outstanding date', () {
+    test('allows selecting today when outstanding list is empty', () {
+      final result = PengeluaranEBpbController.evaluateDateValidation(
+        selectedDateApi: '2026-12-03',
+        outstandingItems: const [],
+        currentDate: todayRef,
+      );
+
+      expect(result.isBlocked, isFalse);
+      expect(result.message, isEmpty);
+    });
+
+    test('blocks selecting today when older outstanding date exists', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-03',
         outstandingItems: [
@@ -39,7 +50,10 @@ void main() {
       );
 
       expect(result.isBlocked, isTrue);
-      expect(result.message, contains('05/11/2026'));
+      expect(
+        result.message,
+        'Selesaikan E-BPB tanggal terlama (05/11/2026) terlebih dahulu.',
+      );
     });
 
     test('blocks newer past date (02/12) when older date (05/11) is still outstanding', () {
@@ -86,16 +100,27 @@ void main() {
       expect(result.message, isEmpty);
     });
 
+    test('blocks future date cleanly', () {
+      final result = PengeluaranEBpbController.evaluateDateValidation(
+        selectedDateApi: '2026-12-04',
+        outstandingItems: const [],
+        currentDate: todayRef,
+      );
+
+      expect(result.isBlocked, isTrue);
+      expect(result.message, 'E-BPB untuk tanggal mendatang belum dapat dibuat.');
+    });
+
     test('ignores outstanding entry with totalTransaksi == 0', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
-        selectedDateApi: '2026-12-02',
+        selectedDateApi: '2026-12-03',
         outstandingItems: [
           PengeluaranOutstandingModel(
             tanggalTransaksi: '2026-11-05',
             totalTransaksi: 0,
           ),
           PengeluaranOutstandingModel(
-            tanggalTransaksi: '2026-12-02',
+            tanggalTransaksi: '2026-12-03',
             totalTransaksi: 1,
           ),
         ],

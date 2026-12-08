@@ -522,8 +522,8 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                 controller.selectedDateApi.value == rawDate;
                             final isOldest =
                                 controller.isOldestOutstandingDate(rawDate);
-                            final isTodayOrFuture =
-                                controller.isDateTodayOrFuture(rawDate);
+                            final isFuture =
+                                controller.isDateFuture(rawDate);
 
                             return Material(
                               color: isSelected
@@ -581,8 +581,7 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                                         TextOverflow.ellipsis,
                                                   ),
                                                 ),
-                                                if (isOldest &&
-                                                    !isTodayOrFuture) ...[
+                                                if (isOldest && !isFuture) ...[
                                                   const SizedBox(width: 6),
                                                   Container(
                                                     padding: const EdgeInsets
@@ -606,7 +605,7 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                                       ),
                                                     ),
                                                   ),
-                                                ] else if (isTodayOrFuture) ...[
+                                                ] else if (isFuture) ...[
                                                   const SizedBox(width: 6),
                                                   Container(
                                                     padding: const EdgeInsets
@@ -622,7 +621,7 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                                               6),
                                                     ),
                                                     child: Text(
-                                                      "Hari Ini",
+                                                      "Mendatang",
                                                       style: AppFonts
                                                           .fUrbanistBold10
                                                           .copyWith(
