@@ -24,6 +24,7 @@ import '../../../widgets/component/custom_snackbar.dart';
 import '../../../widgets/dialog/dialog_flexible.dart';
 import '../../auth/services/login_service.dart';
 import '../../fuel/services/master_data_service.dart';
+import '../helpers/inbound_tank_payload_helper.dart';
 
 class PenerimaanController extends GetxController {
   final LoginService _loginService = Get.find<LoginService>();
@@ -270,15 +271,17 @@ class PenerimaanController extends GetxController {
         await _fuelDataService.saveApiManualTanks(masterTanks);
       }
 
-      // Step 2: Ambil stok terbaru per tangki
+      // Step 2: Ambil stok sensor IoT terbaru per tangki dari API getLatestStockTanks
       bool success =
           await _fetchAndFillLatestStock(selectedUnitCode, activeTanks);
       _isInjectingApiData = false;
 
       if (!success) {
-        // Sensor mati: tampilkan data dari master sebagai snapshot awal
-        _buildSnapshotFromTanks(activeTanks);
-        debugPrint("ℹ️ Sensor API tidak aktif → mode manual");
+        // Sensor mati: pastikan daftar tangki manual tetap tampil
+        if (tankListManualSnapshot.isEmpty) {
+          _buildSnapshotFromTanks(activeTanks);
+        }
+        debugPrint("ℹ️ Sensor API tidak aktif → mode manual (iot_tanks = 0)");
       }
 
       updateLastSyncTime();
@@ -305,7 +308,9 @@ class PenerimaanController extends GetxController {
       (t) => t.masterSolarTank?.kodeTank ?? '',
     );
 
-    final List<Map<String, dynamic>> results =
+    final List<Map<String, dynamic>> iotResults =
+        List.filled(sorted.length, <String, dynamic>{});
+    final List<Map<String, dynamic>> snapshotResults =
         List.filled(sorted.length, <String, dynamic>{});
 
     _isInjectingApiData = true;
@@ -318,48 +323,73 @@ class PenerimaanController extends GetxController {
       final String formattedKey = tankCode.replaceAll('_', ' ');
       final int capacity = tank.capacity;
 
-      double vol = tank.volume;
-      double height = tank.height;
+      double volIot = 0.0;
+      double heightIot = 0.0;
 
-      if (vol > 0 || height > 0) {
-        anyDataFound = true;
+      if (tankCode.isNotEmpty) {
+        try {
+          final stockData = await _repository.fetchLatestTankStock(
+            unitId: unitId,
+            tankCode: tankCode,
+            dateLog: today,
+          );
+          if (stockData != null) {
+            anyDataFound = true;
+            final parsed = InboundTankPayloadHelper.parseSensorVolumeAndHeight(
+              stockData,
+              capacity: capacity,
+            );
+            volIot = parsed.volume;
+            heightIot = parsed.height;
+          }
+        } catch (e) {
+          debugPrint("⚠️ Gagal ambil sensor IoT tangki $tankCode: $e");
+        }
       }
 
-      if (height == 0 && vol > 0) {
-        height = CalibrationHelper.getHeightByVolume(capacity, vol).toDouble();
-        debugPrint("🔄 Reverse height $tankCode: ${height.toInt()} mm");
-      }
-
-      results[idx] = {
+      iotResults[idx] = {
         'code': formattedKey,
-        'volume': vol,
-        'height': height,
+        'volume': volIot,
+        'height': heightIot,
         'capacity': capacity,
       };
 
-      // Sesuai permintaan: default input manual dikosongkan/di-set 0 
-      // agar tidak otomatis mengambil dari IoT. IoT tetap tersimpan di tankListIoT.
+      snapshotResults[idx] = {
+        'code': formattedKey,
+        'volume': tank.volume,
+        'height': tank.height,
+        'capacity': capacity,
+      };
+
+      // Input manual tetap terpisah dari IoT (jangan menimpa input user yang sudah diisi).
       if (manualInputControllers.containsKey(formattedKey)) {
         final ctrls = manualInputControllers[formattedKey]!;
-        _silentSetText(ctrls['volume']!, '0');
-        _silentSetText(ctrls['height']!, '0');
+        if (ctrls['volume']!.text.trim().isEmpty) {
+          _silentSetText(ctrls['volume']!, '0');
+        }
+        if (ctrls['height']!.text.trim().isEmpty) {
+          _silentSetText(ctrls['height']!, '0');
+        }
       }
     }));
 
     _isInjectingApiData = false;
 
-    final validResults = results.where((e) => e.isNotEmpty).toList();
-    for (final r in validResults) {
+    final validIotResults = iotResults.where((e) => e.isNotEmpty).toList();
+    for (final r in validIotResults) {
       totalVolume += (r['volume'] as num).toDouble();
     }
 
     totalVolumeIoT.value = totalVolume;
-    tankListIoT.assignAll(validResults);
-    tankListManualSnapshot.assignAll(validResults);
+    tankListIoT.assignAll(validIotResults);
+    if (tankListManualSnapshot.isEmpty) {
+      tankListManualSnapshot
+          .assignAll(snapshotResults.where((e) => e.isNotEmpty).toList());
+    }
     _updateManualTotalVolume();
 
     debugPrint(
-        "✅ Fetch selesai: found=$anyDataFound total=$totalVolume tank=${validResults.length}");
+        "✅ Fetch sensor IoT sebelum selesai: found=$anyDataFound totalIoT=$totalVolume tank=${validIotResults.length}");
     return anyDataFound;
   }
 
@@ -541,8 +571,16 @@ class PenerimaanController extends GetxController {
     final auth = _loginService.getCurrentAuth();
     if (auth == null) throw "Sesi user berakhir.";
 
+      // Pastikan sensor IoT terbaru sudah diambil sebelum submit jika tankListIoT belum terisi
+      if (tankListIoT.isEmpty &&
+          activeTanks.isNotEmpty &&
+          selectedUnitCode.isNotEmpty) {
+        await _fetchAndFillLatestStock(selectedUnitCode, activeTanks);
+      }
+
       List<Map<String, dynamic>> manualData = [];
       List<Map<String, dynamic>> iotData = [];
+      List<InboundTankSnapshotInput> tankSnapshots = [];
 
       for (final tank in tankListManualSnapshot) {
         final String code = tank['code']!;
@@ -556,13 +594,15 @@ class PenerimaanController extends GetxController {
           hIot = (iot['height'] as num?)?.toDouble() ?? 0.0;
         } catch (_) {}
 
+        double volManual = 0.0;
+        double hManual = 0.0;
         if (ctrls != null) {
-          final double volManual = double.tryParse(
+          volManual = double.tryParse(
                   ctrls['volume']!.text.replaceAll('.', '').replaceAll(',', '.')) ??
-              0;
-          final double hManual = double.tryParse(
+              0.0;
+          hManual = double.tryParse(
                   ctrls['height']!.text.replaceAll('.', '').replaceAll(',', '.')) ??
-              0;
+              0.0;
           manualData.add({
             'tank_code': code.replaceAll(' ', '_'),
             'volume_manual': volManual,
@@ -570,13 +610,19 @@ class PenerimaanController extends GetxController {
           });
         }
 
-        if (volIot > 0 || hIot > 0) {
-          iotData.add({
-            'tank_code': code.replaceAll(' ', '_'),
-            'volume_iot': volIot,
-            'height_iot': hIot,
-          });
-        }
+        iotData.add({
+          'tank_code': code.replaceAll(' ', '_'),
+          'volume_iot': volIot,
+          'height_iot': hIot,
+        });
+
+        tankSnapshots.add(InboundTankSnapshotInput(
+          kodeTank: code,
+          manualVolume: volManual,
+          manualHeight: hManual,
+          iotVolume: volIot,
+          iotHeight: hIot,
+        ));
       }
 
       final String rawStorage = selectedStorage.value;
@@ -629,56 +675,19 @@ class PenerimaanController extends GetxController {
       final String noBast = response['no_doc'] ?? "-";
 
       // ---------------------------------------------------------
-      // HIT API_CREATE_INBOUND_TANK
+      // HIT API_CREATE_INBOUND_TANK (SEBELUM SOUNDING: after_sounding = false)
       // ---------------------------------------------------------
-      List<Map<String, dynamic>> tanksPayload = [];
-      for (final tank in tankListManualSnapshot) {
-        final String code = tank['code']!;
-
-        double volManual = 0.0;
-        double hManual = 0.0;
-        final ctrls = manualInputControllers[code];
-        if (ctrls != null) {
-          volManual = double.tryParse(
-                  ctrls['volume']!.text.replaceAll('.', '').replaceAll(',', '.')) ??
-              0;
-          hManual = double.tryParse(
-                  ctrls['height']!.text.replaceAll('.', '').replaceAll(',', '.')) ??
-              0;
-        }
-
-        double volIot = 0.0;
-        double hIot = 0.0;
-        try {
-          final iot = tankListIoT.firstWhere((x) => x['code'] == code);
-          volIot = (iot['volume'] as num?)?.toDouble() ?? 0.0;
-          hIot = (iot['height'] as num?)?.toDouble() ?? 0.0;
-        } catch (_) {}
-
-        tanksPayload.add({
-          "kode_tank": code.replaceAll(' ', '_'),
-          "volume_terkini_liter": volIot,
-          "tinggi_terkini_cm": hIot,
-          "volume_akhir_liter": 0.0,
-          "tinggi_akhir_cm": 0.0,
-          "tinggi_var_cm": 0.0,
-          "volume_var_liter": 0.0,
-          "volume_manual_liter": volManual,
-          "tinggi_manual_cm": hManual,
-          "volume_manual_var": 0.0,
-          "tinggi_manual_var": 0.0,
-          "input_type": "M",
-        });
-      }
+      final Map<String, dynamic> inboundTankPayload =
+          InboundTankPayloadHelper.buildBeforePayload(
+        noDoc: noBast,
+        noPo: adminData['purch_no'],
+        tanks: tankSnapshots,
+      );
 
       try {
-        debugPrint("Payload Sebelum Sounding: $tanksPayload");
+        debugPrint("Payload Sebelum Sounding: $inboundTankPayload");
 
-        await _repository.createInboundTank({
-          "no_doc": noBast,
-          "no_po": adminData['purch_no'],
-          "tanks": tanksPayload,
-        });
+        await _repository.createInboundTank(inboundTankPayload);
         debugPrint("✅ API_CREATE_INBOUND_TANK berhasil di-hit.");
       } catch (e) {
         debugPrint("⚠️ Gagal hit API_CREATE_INBOUND_TANK: $e");

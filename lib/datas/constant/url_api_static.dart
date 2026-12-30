@@ -98,8 +98,8 @@ class UrlApiStatic {
   static String API_GET_TANK_STOCK_LIST = '/e_fuel/tank-stock/list'; // Get All Stock
   static String API_GET_LATEST_STORAGE_STOCK = '/e_fuel/storage-stock/latest-volume'; // Get Latest Tank Stock Pengeluaran
   static String API_GET_LATEST_TANK_STOCK = '/e_fuel/tank-stock/latest-volume'; // Get Latest Tank Stock Pengeluaran
-  static String API_GET_FLOW_IN = '/e_fuel/tank-stock/flow-out'; // Get Traffic Stock Penerimaan
-  static String API_GET_FLOW_OUT = '/e_fuel/tank-stock/flow-in'; // Get Traffic Stock Pengeluaran
+  static String API_GET_FLOW_IN = '/e_fuel/tank-stock/flow-in'; // Get Traffic Stock Penerimaan
+  static String API_GET_FLOW_OUT = '/e_fuel/tank-stock/flow-out'; // Get Traffic Stock Pengeluaran
 
   static String API_GET_UNIT_PER_AREA = '/absensi/units/same-area/{kode_unit}';
 

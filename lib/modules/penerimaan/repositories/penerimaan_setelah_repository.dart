@@ -9,12 +9,16 @@ import 'package:get/get.dart';
 import '../../../datas/models/transactions/penerimaan/transaction_model.dart';
 import '../../../datas/models/volume_tank_detail/volume_tank_detail_model.dart';
 import '../../transactions/penerimaan/services/penerimaan_api_service.dart';
+import '../helpers/inbound_tank_payload_helper.dart';
 import '../services/draft_penerimaan_service.dart';
 
 class PenerimaanSetelahRepository {
   final FuelSensorService _sensorService = Get.find<FuelSensorService>();
   final MasterDataService _masterDataService = MasterDataService();
-  final PenerimaanApiService _apiService = Get.find<PenerimaanApiService>();
+  final PenerimaanApiService _apiService =
+      Get.isRegistered<PenerimaanApiService>()
+          ? Get.find<PenerimaanApiService>()
+          : PenerimaanApiService();
 
   late OutstandingService _outstandingService;
   late DraftPenerimaanService _draftService;
@@ -52,12 +56,7 @@ class PenerimaanSetelahRepository {
       tankCode: tankCode,
       dateLog: dateLog,
     );
-    if (response != null && response is List && response.isNotEmpty) {
-      return response.reduce((curr, next) {
-        return ((curr['id'] as num?) ?? 0) > ((next['id'] as num?) ?? 0) ? curr : next;
-      });
-    }
-    return null;
+    return InboundTankPayloadHelper.extractLatestStockRecord(response);
   }
 
   List<VolumeTankDetailModel> getLocalSensorData(String storageCode) {

@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import '../../../datas/models/penerimaan/penerimaan_sebelum_pengisian/penerimaan_sebelum_model.dart';
 import '../../../datas/models/transactions/penerimaan/transaction_model.dart';
 import '../../../datas/models/volume_tank_detail/volume_tank_detail_model.dart';
+import '../helpers/inbound_tank_payload_helper.dart';
 import '../services/draft_penerimaan_service.dart';
 
 class PenerimaanRepository {
@@ -115,15 +116,7 @@ class PenerimaanRepository {
     );
 
     debugPrint("DEBUG RESPONSE API: $response");
-
-    if (response != null && response is List && response.isNotEmpty) {
-      return response.reduce((curr, next) {
-        return ((curr['id'] as num?) ?? 0) > ((next['id'] as num?) ?? 0)
-            ? curr
-            : next;
-      });
-    }
-    return null;
+    return InboundTankPayloadHelper.extractLatestStockRecord(response);
   }
 
   Future<List<dynamic>> getTankDetails(

@@ -98,24 +98,37 @@ class PengeluaranEBpbController extends GetxController {
     return earliest;
   }
 
+  /// Toggle sementara untuk melepas validasi urutan tanggal terlama E-BPB
+  /// ("Selesaikan E-BPB tanggal terlama (...) terlebih dahulu.") selama masa testing.
+  /// Ubah kembali ke `true` saat aturan urutan tanggal wajib diberlakukan lagi.
+  static const bool kEnforceSequentialOldestDateValidation = false;
+
   /// Validasi tanggal E-BPB hanya aktif di mode Production (`AppConfig.isProd`).
   /// Di mode DEV / LOKAL validasi dicopot untuk memudahkan pengujian.
   bool get isDateValidationEnabled => AppConfig.isProd;
 
+  /// Status aktif validasi urutan tanggal terlama E-BPB.
+  bool get isSequentialOldestDateValidationEnabled =>
+      AppConfig.isProd && kEnforceSequentialOldestDateValidation;
+
   /// Validasi aturan E-BPB (aktif di Production):
   /// 1. Tanggal masa depan belum dapat dibuatkan E-BPB.
-  /// 2. Pembuatan E-BPB wajib berurutan mulai dari tanggal outstanding terlama.
-  ///    Tanggal hari ini diperbolehkan selama seluruh tanggal sebelumnya sudah selesai.
+  /// 2. Pembuatan E-BPB berurutan mulai dari tanggal outstanding terlama
+  ///    (saat ini dilepas sementara lewat [kEnforceSequentialOldestDateValidation]).
   static EbpbDateValidationResult evaluateDateValidation({
     required String selectedDateApi,
     required List<PengeluaranOutstandingModel> outstandingItems,
     DateTime? currentDate,
     bool? isProduction,
+    bool? enforceSequentialOldestDate,
   }) {
     final enforceValidation = isProduction ?? AppConfig.isProd;
     if (!enforceValidation) {
       return const EbpbDateValidationResult(isBlocked: false);
     }
+
+    final enforceSequential =
+        enforceSequentialOldestDate ?? kEnforceSequentialOldestDateValidation;
 
     final now = currentDate ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -127,7 +140,9 @@ class PengeluaranEBpbController extends GetxController {
         : null;
 
     if (selectedDay.isAfter(today)) {
-      if (earliestOutstanding != null && !earliestOutstanding.isAfter(today)) {
+      if (enforceSequential &&
+          earliestOutstanding != null &&
+          !earliestOutstanding.isAfter(today)) {
         return EbpbDateValidationResult(
           isBlocked: true,
           message:
@@ -140,7 +155,8 @@ class PengeluaranEBpbController extends GetxController {
       );
     }
 
-    if (earliestOutstanding != null &&
+    if (enforceSequential &&
+        earliestOutstanding != null &&
         earliestOutstanding.isBefore(selectedDay)) {
       return EbpbDateValidationResult(
         isBlocked: true,

@@ -35,7 +35,7 @@ void main() {
       expect(result.message, isEmpty);
     });
 
-    test('blocks selecting today in PROD when older outstanding date exists', () {
+    test('temporarily allows selecting today/newer date even in PROD while sequential validation is disabled', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-03',
         outstandingItems: [
@@ -52,6 +52,29 @@ void main() {
         isProduction: true,
       );
 
+      expect(PengeluaranEBpbController.kEnforceSequentialOldestDateValidation, isFalse);
+      expect(result.isBlocked, isFalse);
+      expect(result.message, isEmpty);
+    });
+
+    test('blocks selecting today in PROD when sequential validation is re-enabled and older outstanding date exists', () {
+      final result = PengeluaranEBpbController.evaluateDateValidation(
+        selectedDateApi: '2026-12-03',
+        outstandingItems: [
+          PengeluaranOutstandingModel(
+            tanggalTransaksi: '2026-12-02',
+            totalTransaksi: 1,
+          ),
+          PengeluaranOutstandingModel(
+            tanggalTransaksi: '2026-11-05',
+            totalTransaksi: 4,
+          ),
+        ],
+        currentDate: todayRef,
+        isProduction: true,
+        enforceSequentialOldestDate: true,
+      );
+
       expect(result.isBlocked, isTrue);
       expect(
         result.message,
@@ -59,7 +82,7 @@ void main() {
       );
     });
 
-    test('blocks newer past date (02/12) in PROD when older date (05/11) is still outstanding', () {
+    test('blocks newer past date (02/12) in PROD when sequential validation is re-enabled and older date (05/11) is still outstanding', () {
       final result = PengeluaranEBpbController.evaluateDateValidation(
         selectedDateApi: '2026-12-02',
         outstandingItems: [
@@ -78,6 +101,7 @@ void main() {
         ],
         currentDate: todayRef,
         isProduction: true,
+        enforceSequentialOldestDate: true,
       );
 
       expect(result.isBlocked, isTrue);

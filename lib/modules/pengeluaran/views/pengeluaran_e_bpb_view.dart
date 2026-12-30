@@ -582,7 +582,7 @@ class PengeluaranEBpbView extends GetView<PengeluaranEBpbController> {
                                                   ),
                                                 ),
                                                 if (controller
-                                                        .isDateValidationEnabled &&
+                                                        .isSequentialOldestDateValidationEnabled &&
                                                     isOldest &&
                                                     !isFuture) ...[
                                                   const SizedBox(width: 6),

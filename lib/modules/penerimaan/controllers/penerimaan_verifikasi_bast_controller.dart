@@ -18,6 +18,7 @@ import '../../../helpers/text_convert_helper.dart';
 import '../../../routes/app_pages.dart';
 import '../../../widgets/dialog/dialog_flexible.dart';
 import '../../auth/services/login_service.dart';
+import '../helpers/inbound_tank_payload_helper.dart';
 import '../repositories/penerimaan_verifikasi_bast_repository.dart';
 
 class PenerimaanVerifikasiBastController extends GetxController {
@@ -147,16 +148,26 @@ class PenerimaanVerifikasiBastController extends GetxController {
         String tankCode = tankCodeRaw.toString();
         double volAfter = 0.0;
         double hAfter = 0.0;
+        double? volIoTAfterDraft;
+        double? hIoTAfterDraft;
 
         if (values is Map) {
           volAfter = double.tryParse(TextConvertHelper().cleanNumber((values['volume'] ?? '0').toString())) ?? 0.0;
           hAfter = double.tryParse(TextConvertHelper().cleanNumber((values['height'] ?? '0').toString())) ?? 0.0;
+          if (values.containsKey('iot_volume')) {
+            volIoTAfterDraft = InboundTankPayloadHelper.toDouble(values['iot_volume']);
+          }
+          if (values.containsKey('iot_height')) {
+            hIoTAfterDraft = InboundTankPayloadHelper.toDouble(values['iot_height']);
+          }
         }
 
         double volBefore = _lookupTankValue(volBeforeMap, tankCode);
         double hBefore = _lookupTankValue(heightBeforeMap, tankCode);
         double volIoTBefore = _lookupTankValue(volBeforeIoTMap, tankCode);
         double hIoTBefore = _lookupTankValue(heightBeforeIoTMap, tankCode);
+        double volIoTAfter = volIoTAfterDraft ?? volIoTBefore;
+        double hIoTAfter = hIoTAfterDraft ?? hIoTBefore;
 
         restoredList.add(FillingModel(
             transactionId: activeNoBast.value,
@@ -173,10 +184,11 @@ class PenerimaanVerifikasiBastController extends GetxController {
 
             volumeBeforeIoT: volIoTBefore,
             heightBeforeIoT: hIoTBefore,
-            volumeAfterIoT: volIoTBefore,
-            heightAfterIoT: hIoTBefore,
-            volumeVariantIoT: 0,
-            heightVariantIoT: 0
+            volumeAfterIoT: volIoTAfter,
+            heightAfterIoT: hIoTAfter,
+            volumeVariantIoT: volIoTAfter - volIoTBefore,
+            heightVariantIoT: hIoTAfter - hIoTBefore,
+            inputType: 'M',
         ));
       });
 
@@ -392,32 +404,18 @@ class PenerimaanVerifikasiBastController extends GetxController {
       orElse: () => throw "Akun ($userLevel) tidak memiliki akses approval.",
     );
 
-    // Prepare Payload
-    List<Map<String, dynamic>> tanksPayload = fillingDataList.map((item) {
-      return {
-        "kode_tank": item.tankCode.replaceAll(' ', '_'),
-        "volume_terkini_liter": item.volumeBeforeIoT ?? 0.0,
-        "tinggi_terkini_cm": item.heightBeforeIoT ?? 0.0,
-        "volume_akhir_liter": item.volumeAfterIoT ?? 0.0,
-        "tinggi_akhir_cm": item.heightAfterIoT ?? 0.0,
-        "tinggi_var_cm": item.heightVariantIoT ?? 0.0,
-        "volume_var_liter": item.volumeVariantIoT ?? 0.0,
-        "volume_manual_liter": item.volumeAfter,
-        "tinggi_manual_cm": item.heightAfter,
-        "volume_manual_var": item.volumeVariant,
-        "tinggi_manual_var": item.heightVariant,
-        "input_type": "M",
-      };
-    }).toList();
+    // Prepare Payload (SETELAH SOUNDING: after_sounding = true + iot_tanks)
+    final Map<String, dynamic> inboundTankPayload =
+        InboundTankPayloadHelper.buildAfterPayload(
+      noDoc: activeNoBast.value,
+      noPo: activeNoPO.value,
+      fillingDataList: fillingDataList,
+    );
 
-    debugPrint("Payload Setelah Sounding: $tanksPayload");
+    debugPrint("Payload Setelah Sounding: $inboundTankPayload");
 
     // Submit Inbound Tank
-    await _repository.createInboundTank({
-      "no_doc": activeNoBast.value,
-      "no_po": activeNoPO.value,
-      "tanks": tanksPayload,
-    });
+    await _repository.createInboundTank(inboundTankPayload);
 
     // Create Approval
     try {

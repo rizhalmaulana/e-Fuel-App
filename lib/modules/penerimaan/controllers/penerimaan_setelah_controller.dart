@@ -15,6 +15,7 @@ import '../../../routes/app_pages.dart';
 import '../../../widgets/dialog/dialog_flexible.dart';
 import '../../auth/services/login_service.dart';
 import '../../fuel/services/fuel_data_service.dart';
+import '../helpers/inbound_tank_payload_helper.dart';
 import '../repositories/penerimaan_setelah_repository.dart';
 
 class PenerimaanSetelahController extends GetxController {
@@ -207,6 +208,18 @@ class PenerimaanSetelahController extends GetxController {
               String draftHeight = values['height']?.toString() ?? '';
               manualInputControllers[matchedKey]?['volume']?.text = draftVol.isNotEmpty ? draftVol : '0';
               manualInputControllers[matchedKey]?['height']?.text = draftHeight.isNotEmpty ? draftHeight : '0';
+
+              if (values.containsKey('iot_volume') || values.containsKey('iot_height')) {
+                final double draftIotVol =
+                    InboundTankPayloadHelper.toDouble(values['iot_volume']) ?? 0.0;
+                final double draftIotHeight =
+                    InboundTankPayloadHelper.toDouble(values['iot_height']) ?? 0.0;
+                iotSesudahMap[matchedKey] = {
+                  'volume': draftIotVol,
+                  'height': draftIotHeight,
+                  'display_code': matchedKey.replaceAll('_', ' '),
+                };
+              }
             }
           }
         });
@@ -240,8 +253,8 @@ class PenerimaanSetelahController extends GetxController {
         _tankCapacities[code] = tankCapacity;
 
         iotSesudahMap[code] = {
-          'volume': tank.volume,
-          'height': tank.height,
+          'volume': 0.0,
+          'height': 0.0,
           'display_code': code.replaceAll('_', ' ')
         };
 
@@ -372,9 +385,12 @@ class PenerimaanSetelahController extends GetxController {
     Map<String, dynamic> formData = {};
 
     manualInputControllers.forEach((code, ctrls) {
+      final iotData = iotSesudahMap[code];
       formData[code] = {
         'volume': ctrls['volume']?.text ?? '',
-        'height': ctrls['height']?.text ?? ''
+        'height': ctrls['height']?.text ?? '',
+        'iot_volume': (iotData?['volume'] as num?)?.toDouble() ?? 0.0,
+        'iot_height': (iotData?['height'] as num?)?.toDouble() ?? 0.0,
       };
     });
 
@@ -417,27 +433,20 @@ class PenerimaanSetelahController extends GetxController {
         if (stockDataTanks != null) {
           anyDataFound = true;
 
-          double vol = _toDouble(stockDataTanks['stock_volume']) ?? _toDouble(stockDataTanks['volume']) ?? 0.0;
-          double height = 0.0;
           int currentCapacity = _tankCapacities[tankCode] ?? capacity;
-          if (vol > 0 && currentCapacity > 0) {
-            height = CalibrationHelper.getHeightByVolume(currentCapacity, vol).toDouble();
-          }
+          final parsed = InboundTankPayloadHelper.parseSensorVolumeAndHeight(
+            stockDataTanks,
+            capacity: currentCapacity,
+          );
 
           iotSesudahMap[tankCode] = {
-            'volume': vol,
-            'height': height,
+            'volume': parsed.volume,
+            'height': parsed.height,
             'display_code': tankCode.replaceAll('_', ' ')
           };
 
           // Tidak meng-overwrite field manual (tetap menggunakan default 0 / input pengguna),
           // karena data IoT sudah disimpan terpisah di iotSesudahMap.
-          /*
-          if (manualInputControllers.containsKey(tankCode)) {
-            _silentSetText(manualInputControllers[tankCode]!['volume']!, vol > 0 ? TextConvertHelper().formatNumber(vol) : '');
-            _silentSetText(manualInputControllers[tankCode]!['height']!, height > 0 ? TextConvertHelper().formatNumber(height) : '');
-          }
-          */
         }
       }
 
@@ -447,6 +456,7 @@ class PenerimaanSetelahController extends GetxController {
       _updateTotalManual();
 
       if (anyDataFound) {
+        await _saveCurrentProgressToDraft();
         CustomSnackbar.show(
           title: "Koneksi Sukses",
           message: "Data volume diambil otomatis dari sensor IoT terbaru.",
