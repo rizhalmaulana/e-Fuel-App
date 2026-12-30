@@ -2,7 +2,7 @@ name: Shorebird CI/CD Pipeline
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'release/**' ]
   workflow_dispatch:
 
 jobs:
@@ -78,6 +78,26 @@ jobs:
             echo "google-services.json successfully generated."
           else
             echo "Notice: GOOGLE_SERVICES_JSON secret not provided."
+          fi
+
+      - name: 🔐 Setup Android Release Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/upload-keystore.jks
+            {
+              printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+              printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+              printf 'keyAlias=%s\n' "$KEY_ALIAS"
+              printf 'storeFile=upload-keystore.jks\n'
+            } > android/key.properties
+            echo "Android release keystore & key.properties configured."
+          else
+            echo "Notice: Release keystore secrets not fully provided. Falling back to debug signing."
           fi
 
       - name: 🚀 Shorebird Smart Build (Patch or Release)

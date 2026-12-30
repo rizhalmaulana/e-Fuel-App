@@ -1,0 +1,5 @@
+# Salin file ini menjadi android/key.properties (jangan pernah commit key.properties atau *.jks)
+storePassword=GANTI_PASSWORD_KEYSTORE
+keyPassword=GANTI_PASSWORD_KEY
+keyAlias=upload
+storeFile=upload-keystore.jks

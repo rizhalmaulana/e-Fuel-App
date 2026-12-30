@@ -18,7 +18,7 @@ class AppConfig {
   static const EnvironmentType currentEnv = EnvironmentType.prod;
 
   static const String appName = 'E-Fuel Mobile';
-  static String _baseVersion = '1.1.0+4'; // Fallback default jika PackageInfo belum selesai/gagal dimuat
+  static String _baseVersion = '1.1.1+5'; // Fallback default jika PackageInfo belum selesai/gagal dimuat
   static int? _patchNumber;
 
   /// Mengambil versi aplikasi (PackageInfo) dan nomor patch Shorebird aktif
