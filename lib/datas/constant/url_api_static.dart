@@ -11,7 +11,9 @@ class UrlApiStatic {
 
   static String buildDynamicUrl(String basePath, {String? noDoc}) {
     String fullUrl = API_END_POINT + basePath;
-    if (basePath.contains('/transaksi-ebpb/export-pdf')) {
+    if (basePath.contains('/transaksi-ebpb/export-pdf') ||
+        basePath.contains('/transaksi-ebpb/detail') ||
+        basePath.contains('/transaksi-approval/upload-signature-security')) {
       // Backend PROD & DEV selalu memakai query parameter ?no_doc=...
       return fullUrl;
     }

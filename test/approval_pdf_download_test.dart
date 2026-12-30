@@ -63,5 +63,26 @@ void main() {
         await tempDir.delete(recursive: true);
       }
     });
+
+    test('upload-signature-security dan transaksi-ebpb/detail memakai query param tanpa /{no_doc}', () {
+      const noDocBast = 'E031-1-26-12-0957';
+      const noDocEbpb = '01 / E-BPB / AFD TR / 12 / 2026';
+
+      expect(
+        UrlApiStatic.buildDynamicUrl(
+          UrlApiStatic.API_POST_SIGNATURE_SECURITY,
+          noDoc: noDocBast,
+        ),
+        '${UrlApiStatic.API_END_POINT}${UrlApiStatic.API_POST_SIGNATURE_SECURITY}',
+      );
+
+      expect(
+        UrlApiStatic.buildDynamicUrl(
+          UrlApiStatic.API_GET_TRANSACTION_DETAIL_EBPB,
+          noDoc: noDocEbpb,
+        ),
+        '${UrlApiStatic.API_END_POINT}${UrlApiStatic.API_GET_TRANSACTION_DETAIL_EBPB}',
+      );
+    });
   });
 }
