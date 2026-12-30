@@ -98,10 +98,9 @@ class PengeluaranEBpbController extends GetxController {
     return earliest;
   }
 
-  /// Toggle sementara untuk melepas validasi urutan tanggal terlama E-BPB
-  /// ("Selesaikan E-BPB tanggal terlama (...) terlebih dahulu.") selama masa testing.
-  /// Ubah kembali ke `true` saat aturan urutan tanggal wajib diberlakukan lagi.
-  static const bool kEnforceSequentialOldestDateValidation = false;
+  /// Toggle untuk aturan urutan tanggal terlama E-BPB
+  /// ("Selesaikan E-BPB tanggal terlama (...) terlebih dahulu.") di Production.
+  static const bool kEnforceSequentialOldestDateValidation = true;
 
   /// Validasi tanggal E-BPB hanya aktif di mode Production (`AppConfig.isProd`).
   /// Di mode DEV / LOKAL validasi dicopot untuk memudahkan pengujian.
@@ -113,8 +112,8 @@ class PengeluaranEBpbController extends GetxController {
 
   /// Validasi aturan E-BPB (aktif di Production):
   /// 1. Tanggal masa depan belum dapat dibuatkan E-BPB.
-  /// 2. Pembuatan E-BPB berurutan mulai dari tanggal outstanding terlama
-  ///    (saat ini dilepas sementara lewat [kEnforceSequentialOldestDateValidation]).
+  /// 2. Pembuatan E-BPB wajib berurutan mulai dari tanggal outstanding terlama.
+  ///    Tanggal hari ini diperbolehkan selama seluruh tanggal sebelumnya sudah selesai.
   static EbpbDateValidationResult evaluateDateValidation({
     required String selectedDateApi,
     required List<PengeluaranOutstandingModel> outstandingItems,
