@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:e_fuel/configs/app_colors.dart';
+import 'package:e_fuel/configs/app_config.dart';
 import 'package:e_fuel/configs/app_fonts.dart';
 
 import '../../../helpers/text_convert_helper.dart';
@@ -123,23 +124,202 @@ class HomeView extends GetView<HomeController> {
   }
 
   Widget _buildProfileAvatar() {
-    return PopupMenuButton<String>(
-      offset: const Offset(0, 45),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      onSelected: (val) => val == 'logout' ? controller.logout() : null,
-      itemBuilder: (context) => [
-        PopupMenuItem(value: 'info', child: _popItem(Icons.person_outline, 'Info Profile')),
-        const PopupMenuDivider(),
-        PopupMenuItem(value: 'logout', child: _popItem(Icons.logout, 'Keluar', color: AppColors.alertSoftRed)),
-      ],
-      child: CircleAvatar(
-        backgroundColor: AppColors.white,
-        radius: 20,
-        child: Obx(() => Text(
-          controller.profileInitials.value,
-          style: AppFonts.fUrbanistBold14.copyWith(color: AppColors.primary),
-        )),
+    return Builder(
+      builder: (avatarContext) => PopupMenuButton<String>(
+        offset: const Offset(0, 45),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        onSelected: (val) {
+          if (val == 'logout') {
+            controller.logout();
+          } else if (val == 'info') {
+            _showProfileInfoSheet(avatarContext);
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: 'info',
+            child: _popItem(Icons.person_outline, 'Info Profile'),
+          ),
+          PopupMenuItem<String>(
+            enabled: false,
+            height: 34,
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.info_outline,
+                  color: AppColors.secondaryText,
+                  size: 16,
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    'v${AppConfig.displayVersion}',
+                    style: AppFonts.fUrbanistMedium12.copyWith(
+                      color: AppColors.secondaryText,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            value: 'logout',
+            child: _popItem(
+              Icons.logout,
+              'Keluar',
+              color: AppColors.alertSoftRed,
+            ),
+          ),
+        ],
+        child: CircleAvatar(
+          backgroundColor: AppColors.white,
+          radius: 20,
+          child: Obx(() => Text(
+                controller.profileInitials.value,
+                style: AppFonts.fUrbanistBold14.copyWith(
+                  color: AppColors.primary,
+                ),
+              )),
+        ),
       ),
+    );
+  }
+
+  void _showProfileInfoSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) => SafeBottomSheetContainer(
+        topRadius: 20,
+        contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: AppColors.primary.withOpacity(0.12),
+                  child: Obx(() => Text(
+                        controller.profileInitials.value,
+                        style: AppFonts.fUrbanistBold16.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      )),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Obx(() => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            controller.userName.value,
+                            style: AppFonts.fUrbanistBold16.copyWith(
+                              color: AppColors.primaryText,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            controller.userAddress.value,
+                            style: AppFonts.fUrbanistMedium12.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      )),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF6F8FB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: Column(
+                children: [
+                  _buildProfileInfoRow('Versi Aplikasi', AppConfig.baseVersion),
+                  const Divider(height: 16),
+                  _buildProfileInfoRow(
+                    'Versi Patch',
+                    AppConfig.patchLabel,
+                    highlight: AppConfig.patchNumber != null,
+                  ),
+                  const Divider(height: 16),
+                  _buildProfileInfoRow('Environment', AppConfig.envLabel),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              height: 46,
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(sheetCtx).pop(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'Tutup',
+                  style: AppFonts.fUrbanistBold14.copyWith(
+                    color: AppColors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileInfoRow(
+    String label,
+    String value, {
+    bool highlight = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: AppFonts.fUrbanistMedium12.copyWith(
+            color: AppColors.secondaryText,
+          ),
+        ),
+        Text(
+          value,
+          style: AppFonts.fUrbanistBold12.copyWith(
+            color: highlight ? AppColors.primary : AppColors.primaryText,
+          ),
+        ),
+      ],
     );
   }
 

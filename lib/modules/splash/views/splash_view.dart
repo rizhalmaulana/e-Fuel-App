@@ -114,9 +114,9 @@ class SplashView extends GetView<SplashController> {
                 
                 const SizedBox(height: 8),
                 
-                // Informasi Versi di paling bawah
+                // Informasi Versi & Patch di paling bawah
                 Text(
-                  'versi ${AppConfig.displayVersion}',
+                  'Versi ${AppConfig.displayVersion}',
                   textAlign: TextAlign.center,
                   style: AppFonts.fUrbanistMedium12.copyWith(
                     color: AppColors.secondaryText,

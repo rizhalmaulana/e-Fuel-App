@@ -1,4 +1,5 @@
 import 'package:e_fuel/configs/app_colors.dart';
+import 'package:e_fuel/configs/app_config.dart';
 import 'package:e_fuel/configs/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -196,8 +197,18 @@ class LoginView extends GetView<LoginController> {
 
                           _buildLoginButton(),
 
+                          const SizedBox(height: 12),
+
+                          Text(
+                            'Versi ${AppConfig.displayVersion}',
+                            textAlign: TextAlign.center,
+                            style: AppFonts.fUrbanistMedium12.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+
                           // Jarak aman di bawah tombol login
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
                         ],
                       ),
                     ),

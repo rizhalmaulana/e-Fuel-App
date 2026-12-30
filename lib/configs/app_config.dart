@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 /// Enum untuk mendefinisikan environment aplikasi
 enum EnvironmentType {
@@ -16,9 +18,11 @@ class AppConfig {
   static const EnvironmentType currentEnv = EnvironmentType.prod;
 
   static const String appName = 'E-Fuel Mobile';
-  static String _version = '1.1.0+3'; // Fallback default jika PackageInfo belum selesai/gagal dimuat 
+  static String _baseVersion = '1.1.0+4'; // Fallback default jika PackageInfo belum selesai/gagal dimuat
+  static int? _patchNumber;
 
-  /// Mengambil versi aplikasi dan build number secara dinamis langsung dari pubspec.yaml
+  /// Mengambil versi aplikasi (PackageInfo) dan nomor patch Shorebird aktif
+  /// secara dinamis saat startup.
   static Future<void> initVersion() async {
     try {
       final PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -26,13 +30,70 @@ class AppConfig {
       final String buildNumber = packageInfo.buildNumber;
 
       if (buildNumber.isNotEmpty) {
-        _version = '$version+$buildNumber';
+        _baseVersion = '$version+$buildNumber';
       } else {
-        _version = version;
+        _baseVersion = version;
       }
     } catch (e) {
-      print('Gagal mengambil versi aplikasi: $e');
+      debugPrint('Gagal mengambil versi aplikasi: $e');
     }
+
+    await refreshPatchVersion();
+  }
+
+  /// Membaca ulang nomor patch Shorebird yang sedang berjalan pada perangkat.
+  static Future<void> refreshPatchVersion() async {
+    try {
+      final updater = ShorebirdUpdater();
+      if (!updater.isAvailable) {
+        _patchNumber = null;
+        return;
+      }
+      final Patch? currentPatch = await updater.readCurrentPatch();
+      _patchNumber = currentPatch?.number;
+    } catch (e) {
+      debugPrint('Gagal membaca versi patch Shorebird: $e');
+    }
+  }
+
+  @visibleForTesting
+  static void setVersionForTesting({
+    required String baseVersion,
+    int? patchNumber,
+  }) {
+    _baseVersion = baseVersion;
+    _patchNumber = patchNumber;
+  }
+
+  /// Format versi ringkas untuk payload backend (mis. "1.1.0+4-p12" atau "1.1.0+4").
+  static String formatBackendVersion({
+    required String baseVersion,
+    int? patchNumber,
+  }) {
+    if (patchNumber != null) {
+      return '$baseVersion-p$patchNumber';
+    }
+    return baseVersion;
+  }
+
+  /// Format versi untuk tampilan UI (Splash, Login, Info Profile).
+  /// - PROD dengan patch 12 : "1.1.0+4 • Patch 12"
+  /// - PROD tanpa patch     : "1.1.0+4"
+  /// - DEV dengan patch 12  : "1.1.0+4 • Patch 12 (DEV)"
+  /// - DEV tanpa patch      : "1.1.0+4 (DEV)"
+  static String formatDisplayVersion({
+    required String baseVersion,
+    int? patchNumber,
+    EnvironmentType env = currentEnv,
+  }) {
+    final String core = patchNumber != null
+        ? '$baseVersion • Patch $patchNumber'
+        : baseVersion;
+    if (env == EnvironmentType.prod) {
+      return core;
+    }
+    final String label = env == EnvironmentType.dev ? 'DEV' : 'LOKAL';
+    return '$core ($label)';
   }
 
   /// URL Base API berdasarkan Environment yang aktif
@@ -67,20 +128,29 @@ class AppConfig {
     }
   }
 
-  /// Versi murni (contoh: "1.1.0+3") untuk payload backend / integrasi API
-  static String get version => _version;
-  static String get versionProd => _version;
+  /// Versi dasar APK dari pubspec.yaml (contoh: "1.1.0+4")
+  static String get baseVersion => _baseVersion;
 
-  /// Versi dengan label Environment untuk tampilan UI (Splash Screen, Profil, dll.)
-  /// - Jika PROD: "1.1.0+3"
-  /// - Jika DEV: "1.1.0+3 (DEV)"
-  /// - Jika LOKAL: "1.1.0+3 (LOKAL)"
-  static String get displayVersion {
-    if (isProd) {
-      return _version;
-    }
-    return '$_version ($envLabel)';
-  }
+  /// Nomor patch Shorebird aktif (null jika masih base APK / debug)
+  static int? get patchNumber => _patchNumber;
+
+  /// Label singkat status patch untuk tampilan Info Profile
+  static String get patchLabel =>
+      _patchNumber != null ? 'Patch $_patchNumber' : 'Base';
+
+  /// Versi lengkap untuk payload backend / integrasi API (contoh: "1.1.0+4-p12")
+  static String get version => formatBackendVersion(
+        baseVersion: _baseVersion,
+        patchNumber: _patchNumber,
+      );
+  static String get versionProd => version;
+
+  /// Versi + Patch (+ label Environment jika non-PROD) untuk tampilan UI
+  static String get displayVersion => formatDisplayVersion(
+        baseVersion: _baseVersion,
+        patchNumber: _patchNumber,
+        env: currentEnv,
+      );
 
   static String get versionDev => displayVersion;
 }
